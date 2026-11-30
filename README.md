@@ -1,0 +1,9 @@
+# Music Room
+
+Interactive 3D preview of a home music studio (rehearsal and recording room), built with Three.js.
+
+- `index.html` - the viewer (orbit, camera views, day/evening light, blockout toggle)
+- `music_room.json` - room layout: dimensions, openings, ceiling, wall treatments, gear and furniture positions
+- `models/` - furniture and instrument models (GLB, Draco-compressed), exported from Blender
+
+The models come from a Blender scene and are regenerated with `blender/export_web.py` and `build_site.py` in the working project, so edit those rather than the files here.

@@ -1,0 +1,1212 @@
+{
+ "meta": {
+  "name": "Home Studio - Music / Rehearsal / Recording Room",
+  "authority": "Drawings win on dimensions and positions. Renders win on look (finishes, mood). The owner's gear list wins on instruments. Conflicts are listed in 'discrepancies'.",
+  "units": "metres; angles in degrees",
+  "confidence_legend": {
+   "dimensioned": "number written on the drawings",
+   "measured": "scaled off a 1:50 drawing, about ±5 cm",
+   "spec": "manufacturer / model dimensions (standard values, not measured)",
+   "render": "taken from the 3D renders, no drawing dimension",
+   "assumed": "my estimate; check before relying on it"
+  },
+  "version": "0.2",
+  "changelog": [
+   "0.2 (2026-11-28): Compass changed to the owner's (glass = north, guitars = east, drums = west, door = south). Coordinates re-based. Desk orientation fixed (you sit with your back to the glass, facing the room). Placeholder instruments replaced with the owner's real gear. Desk reference added.",
+   "0.1 (2026-11-28): first pass from the PDF and renders, in the PDF sheet's compass"
+  ]
+ },
+ "coordinate_system": {
+  "convention": "Y-up, right-handed, matches Three.js / glTF (north = -Z, as in Three.js)",
+  "compass": "The owner's room compass, not geographic. NORTH = the glass wall (desk, garden). EAST = the guitar wall. WEST = the drum wall (bamboo). SOUTH = the door and wardrobe wall. Facing the glass, the door is behind you.",
+  "origin": "Inside corner where the WEST (drum) wall face meets the NORTH (glass) line, at finished floor level (+0.08 above the structural slab)",
+  "x": "East. 0 = drum wall face, 5.16 = guitar wall face",
+  "y": "Up from the finished floor",
+  "z": "South. 0 = glazing line, 5.46 = door/wardrobe wall face",
+  "positions": "Unless noted, [x, y, z] is the object's footprint centre at floor level. 'size' is [width_x, height_y, depth_z] before rotation.",
+  "rotation_y": "Degrees about Y, giving the way the object's FRONT faces. 0 = faces south (+z, toward the door); 90 = faces east (+x); 180 = faces north (-z, toward the glass); 270 = faces west (-x)",
+  "pdf_mapping": "The PDF sheets are drawn with the glass on the RIGHT. Sheet 'up' = our west, sheet right = our north. Conversion from sheet coordinates (sx from the left wall, sz from the top wall): x = sz, z = 5.46 - sx."
+ },
+ "room": {
+  "interior": {
+   "width_x": 5.16,
+   "depth_z": 5.46,
+   "area_m2": 28.0,
+   "confidence": "dimensioned"
+  },
+  "levels": {
+   "structural_slab_top": -0.08,
+   "finished_floor": 0.0,
+   "gypsum_ceiling": 2.44,
+   "soffit_underside": 2.15,
+   "fabric_cloud_underside": 2.24,
+   "slatted_cloud_underside": 2.32,
+   "concrete_roof_slab_underside": 2.52,
+   "notes": "Drawing levels: finished floor +0.08, gypsum ceiling base +2.52, roof slab +2.60. Here those are rebased to the finished floor. Clear heights under the soffit (215) and clouds (224, 232) are dimensioned in sections AA, BB and CC.",
+   "confidence": "dimensioned"
+  },
+  "walls": {
+   "thickness": 0.22,
+   "construction": "Concrete block masonry, cores filled with dry sand or mortar, on its own footing (acoustic isolation shell)",
+   "interior_finish": "Smooth plaster, painted warm white",
+   "skirting": {
+    "material": "solid wood",
+    "height": 0.12,
+    "colour": "medium brown, matches the wood panels"
+   },
+   "confidence": "dimensioned"
+  },
+  "floor": {
+   "finish": "Vinyl plank flooring, Tarkett (floating 50 mm screed on a 10 mm acoustic mat)",
+   "look": "Light warm oak planks, matte, about 18-20 cm wide",
+   "confidence": "dimensioned (spec) / render (look)"
+  },
+  "context": {
+   "north": "Through the glass: a small garden 1.53 m deep, running the full width of the room, with grass on the ground. Behind it is the FRONT WALL OF THE HOUSE, clad in irregular stone (granite-like, ochre/rust staining), rising above the window head with the sky above. This is the only view and the only daylight.",
+   "east": "Solid wall (guitar wall). A second garden strip, 1.28 m deep, lies beyond it outside; it is not visible from inside.",
+   "west": "Solid wall against the ground (drum wall)",
+   "south": "Stair hall ('Hall Escada'), level 0.00, 8 cm below the studio floor. The stairs go up. You enter through door PA-01.",
+   "note": "There are no windows other than the north glazing. The room is semi-buried and gets indirect daylight from above the garden."
+  }
+ },
+ "openings": [
+  {
+   "id": "VA-01",
+   "type": "fixed acoustic window (visor), double glazed",
+   "wall": "north",
+   "z": 0.0,
+   "x_range": [
+    0.0,
+    5.16
+   ],
+   "sill_y": 0.0,
+   "head_y": 2.1,
+   "size_label": "210 x 516 cm",
+   "panes": 4,
+   "construction": "Two separate frames: inner frame of solid wood with 6 mm laminated glass (slightly tilted), outer frame of dark metal with 8 mm laminated glass. Acoustic seal between them. Fixed, does not open.",
+   "look": "Floor-to-ceiling glass wall with thin dark bronze/black frames and 3 mullions. From inside the frames read as black.",
+   "confidence": "dimensioned",
+   "sheet": "AC1.3, AC1.6, AC1.9-AC1.12"
+  },
+  {
+   "id": "PA-01",
+   "type": "acoustic swing door",
+   "wall": "south",
+   "z": 5.46,
+   "x_center": 3.68,
+   "x_range_rough_opening": [
+    3.23,
+    4.13
+   ],
+   "leaf_size": {
+    "width": 0.8,
+    "height": 2.1
+   },
+   "swing": "Opens into the studio, the leaf swinging toward the west",
+   "construction": "Solid wood leaf about 55 mm thick, solid wood frame, perimeter acoustic seals. The drawings show a narrow vision-glass panel in the leaf.",
+   "look_in_renders": "Plain white door with a brown solid-wood frame and a chrome lever handle. Renders show no glass panel.",
+   "confidence": "dimensioned (size) / measured (position)",
+   "sheet": "AC1.3, AC1.6, AC1.8-AC1.10"
+  }
+ ],
+ "ceiling": {
+  "base": {
+   "type": "Gypsum board ceiling, 3 layers of 12.5 mm on spring hangers, 50 mm mineral wool above",
+   "y": 2.44,
+   "finish": "matte white paint",
+   "region": "Everything not covered by the soffit; the main area is x 1.00-5.16, z 0.00-3.80"
+  },
+  "soffit": {
+   "id": "rebaixo",
+   "type": "L-shaped dropped acoustic soffit: timber frame, perforated hardboard, white acoustic fabric face (Lady Creative), 50 mm mineral wool inside",
+   "underside_y": 2.15,
+   "thickness": 0.29,
+   "legs": [
+    {
+     "name": "south leg (over wardrobe and entry)",
+     "x_range": [
+      0.0,
+      5.16
+     ],
+     "z_range": [
+      3.8,
+      5.46
+     ],
+     "note": "The southmost 0.60 m (z 4.86-5.46) sits directly above the wardrobe, which runs up to meet it."
+    },
+    {
+     "name": "west leg (over the drums)",
+     "x_range": [
+      0.0,
+      1.0
+     ],
+     "z_range": [
+      0.2,
+      5.46
+     ]
+    }
+   ],
+   "edge": "The vertical face of the soffit is white fabric with a slim wood trim at the bottom edge (renders)",
+   "look": "Clean white band framing the room on the drum and wardrobe sides",
+   "confidence": "dimensioned"
+  },
+  "window_strip": {
+   "x_range": [
+    0.0,
+    5.16
+   ],
+   "z_range": [
+    0.0,
+    0.2
+   ],
+   "y": 2.4,
+   "note": "Narrow gypsum strip along the glazing with a curtain/blind track. The renders show a warm LED glow under the window head here.",
+   "confidence": "measured / render"
+  },
+  "clouds": [
+   {
+    "id": "cloud_M3",
+    "label": "Módulo 3 (nearest the glass, over the desk)",
+    "type": "slatted / perforated MDF (Ambi 32.1), finish Guararapes Alabama (walnut-brown wood look)",
+    "x_range": [
+     1.15,
+     5.16
+    ],
+    "z_range": [
+     0.24,
+     1.29
+    ],
+    "size": [
+     4.01,
+     0.12,
+     1.05
+    ],
+    "underside_y": 2.32,
+    "slat_direction": "Slats run along x (east-west)",
+    "continues_into": "wall_E3: it turns down the guitar wall as an L. In the renders this is the dominant wood ceiling over the desk.",
+    "confidence": "dimensioned"
+   },
+   {
+    "id": "cloud_M2",
+    "label": "Módulo 2 (the white cloud, middle)",
+    "type": "White acoustic fabric cloud (Lady Creative), 50 mm mineral wool inside",
+    "x_range": [
+     2.19,
+     5.16
+    ],
+    "z_range": [
+     1.44,
+     2.49
+    ],
+    "size": [
+     2.97,
+     0.2,
+     1.05
+    ],
+    "underside_y": 2.24,
+    "edge": "Renders show a thin dark wood frame around the edge",
+    "continues_into": "wall_E2 (fabric), forming an L",
+    "confidence": "dimensioned"
+   },
+   {
+    "id": "cloud_M1",
+    "label": "Módulo 1 (nearest the door)",
+    "type": "slatted / perforated MDF (Ambi 32.1), finish Guararapes Alabama",
+    "x_range": [
+     3.24,
+     5.16
+    ],
+    "z_range": [
+     2.64,
+     3.69
+    ],
+    "size": [
+     1.92,
+     0.12,
+     1.05
+    ],
+    "underside_y": 2.32,
+    "slat_direction": "Slats run along x",
+    "continues_into": "wall_E1, forming an L",
+    "confidence": "dimensioned"
+   }
+  ],
+  "stepped_reading": "Seen from the room, the ceiling steps down toward the walls: gypsum 2.44 → slatted clouds 2.32 → fabric cloud 2.24 → white soffit 2.15. All three clouds start at the guitar (east) wall and run west. They get longer toward the glass (1.92 → 2.97 → 4.01 m), so their west ends form a staircase."
+ },
+ "wall_treatments": [
+  {
+   "id": "wall_W_glass_side",
+   "wall": "west",
+   "type": "slatted / perforated MDF acoustic panel (Ambi 32.1, Guararapes Alabama finish), 50 mm mineral wool behind",
+   "z_range": [
+    0.22,
+    0.82
+   ],
+   "y_range": [
+    0.3,
+    1.85
+   ],
+   "depth": 0.07,
+   "slats": "vertical",
+   "confidence": "dimensioned"
+  },
+  {
+   "id": "bamboo_diffuser",
+   "wall": "west",
+   "type": "Bamboo diffuser panel: natural bamboo poles 3-6 cm in diameter, mixed and set vertically, black fabric and 50 mm mineral wool behind, framed in MDF with the Guararapes Alabama wood finish",
+   "z_range": [
+    0.96,
+    3.37
+   ],
+   "y_range": [
+    0.3,
+    1.85
+   ],
+   "depth": 0.12,
+   "look": "Golden-tan bamboo, nodes visible, random diameters, chunky brown wood frame about 5 cm wide. The signature visual element behind the drums.",
+   "confidence": "dimensioned (size) / render (look)",
+   "sheet": "AC1.5, AC1.20, AC1.21"
+  },
+  {
+   "id": "wall_W_door_side",
+   "wall": "west",
+   "type": "slatted / perforated MDF acoustic panel (Ambi 32.1, Guararapes Alabama)",
+   "z_range": [
+    3.51,
+    4.11
+   ],
+   "y_range": [
+    0.3,
+    1.85
+   ],
+   "depth": 0.07,
+   "slats": "vertical",
+   "confidence": "dimensioned"
+  },
+  {
+   "id": "wall_E3",
+   "wall": "east",
+   "type": "slatted MDF panel, floor to cloud (Ambi 32.1, Guararapes Alabama)",
+   "z_range": [
+    0.21,
+    1.26
+   ],
+   "y_range": [
+    0.0,
+    2.32
+   ],
+   "depth": 0.07,
+   "slats": "vertical",
+   "pairs_with": "cloud_M3",
+   "confidence": "dimensioned"
+  },
+  {
+   "id": "wall_E2",
+   "wall": "east",
+   "type": "white fabric acoustic panel (Lady Creative), 50 mm mineral wool",
+   "z_range": [
+    1.41,
+    2.46
+   ],
+   "y_range": [
+    0.0,
+    2.24
+   ],
+   "depth": 0.07,
+   "pairs_with": "cloud_M2",
+   "confidence": "dimensioned"
+  },
+  {
+   "id": "wall_E1",
+   "wall": "east",
+   "type": "slatted MDF panel, floor to cloud",
+   "z_range": [
+    2.61,
+    3.66
+   ],
+   "y_range": [
+    0.0,
+    2.32
+   ],
+   "depth": 0.07,
+   "slats": "vertical",
+   "pairs_with": "cloud_M1",
+   "confidence": "dimensioned"
+  },
+  {
+   "id": "bass_trap_SW",
+   "type": "corner bass trap, triangular in plan, white acoustic fabric face, 50 mm mineral wool, timber frame",
+   "corner": "SW, at the west end of the wardrobe front",
+   "footprint_triangle": [
+    [
+     0.0,
+     4.86
+    ],
+    [
+     0.0,
+     4.36
+    ],
+    [
+     0.5,
+     4.86
+    ]
+   ],
+   "y_range": [
+    0.0,
+    2.15
+   ],
+   "confidence": "measured"
+  },
+  {
+   "id": "bass_trap_SE",
+   "type": "corner bass trap, triangular in plan, white fabric",
+   "corner": "SE",
+   "footprint_triangle": [
+    [
+     4.66,
+     5.46
+    ],
+    [
+     5.16,
+     5.46
+    ],
+    [
+     5.16,
+     4.96
+    ]
+   ],
+   "y_range": [
+    0.0,
+    2.15
+   ],
+   "confidence": "measured"
+  }
+ ],
+ "built_in_joinery": [
+  {
+   "id": "wardrobe",
+   "type": "Full-height wardrobe; the doors are acoustic panels (white fabric over 25 mm mineral wool) with a slim wood edge trim",
+   "wall": "south",
+   "x_range": [
+    0.0,
+    3.18
+   ],
+   "z_range": [
+    4.86,
+    5.46
+   ],
+   "y_range": [
+    0.0,
+    2.15
+   ],
+   "rotation_y": 180,
+   "doors": {
+    "count": 4,
+    "approx_width": 0.79,
+    "look": "Flat white shaker-like panels in a thin white frame, no visible handles (push latch), wood trim around the outer frame"
+   },
+   "plinth": 0.12,
+   "interior": "MDF carcass: shelves, drawers and a guitar/gear area (sheets AC1.14-AC1.17; not modelled)",
+   "confidence": "dimensioned"
+  },
+  {
+   "id": "open_shelf",
+   "type": "Open shelving niche with a fabric-lined back (renders show a white perforated back) and 30 mm MDF shelves",
+   "wall": "south",
+   "note": "East of the door, before the SE bass trap",
+   "x_range": [
+    4.13,
+    4.61
+   ],
+   "z_range": [
+    4.86,
+    5.46
+   ],
+   "y_range": [
+    0.0,
+    2.15
+   ],
+   "shelves": 5,
+   "finish": "White carcass, brown wood trim",
+   "confidence": "measured (plan) / render",
+   "sheet": "AC1.13"
+  }
+ ],
+ "window_dressing": [
+  {
+   "id": "blinds",
+   "type": "Horizontal wooden venetian blinds, dark walnut, 50 mm slats",
+   "count": 2,
+   "placement": "Inside the glazing, partly lowered (covering the top 0.4-0.6 m of glass) over the two central panes",
+   "confidence": "render"
+  },
+  {
+   "id": "sheers",
+   "type": "Sheer white linen curtains, floor to ceiling on a ceiling track",
+   "placement": "Stacked at both ends of the glazing, at z ≈ 0.16: west end x 0-0.9 and east end x 4.1-5.16",
+   "confidence": "render"
+  }
+ ],
+ "gear": {
+  "note": "The owner's real instruments. The renders used placeholders; these replace them. Reference photos are in refs/gear/. Dimensions are typical manufacturer values (confidence 'spec'), not measured on the owner's own units.",
+  "drum_kit": {
+   "id": "drum_kit",
+   "model": "Tama Superstar Hyperdrive, 6-piece",
+   "refs": [
+    "refs/gear/drums_tama_superstar_hyperdrive_actual_color.png (THE colour reference)",
+    "refs/gear/drums_tama_superstar_hyperdrive_alt1.png (shape/hardware, wrong colour)",
+    "refs/gear/drums_tama_superstar_hyperdrive_alt2.webp (shape/hoops, wrong colour)"
+   ],
+   "finish": "Silver sparkle wrap (fine metallic glitter, mid-grey silver; matches the 'actual colour' photo). Dark black-nickel-looking hoops and lugs, chrome stands.",
+   "bass_drum_reso_head": "Black front head with a white TAMA logo top right, the Hyperdrive emblem, and a thin white vertical stripe. Natural-wood bass drum hoops with a black inlay.",
+   "pieces": [
+    {
+     "name": "bass drum",
+     "diameter_in": 22,
+     "depth_in": 18,
+     "note": "depth is the typical Hyperdrive spec"
+    },
+    {
+     "name": "snare",
+     "diameter_in": 14,
+     "depth_in": 5.5
+    },
+    {
+     "name": "rack tom 1",
+     "diameter_in": 10,
+     "depth_in": 6.5,
+     "note": "Hyperdrive toms are shallow"
+    },
+    {
+     "name": "rack tom 2",
+     "diameter_in": 12,
+     "depth_in": 7
+    },
+    {
+     "name": "floor tom 1",
+     "diameter_in": 14,
+     "depth_in": 12,
+     "legs": 3
+    },
+    {
+     "name": "floor tom 2",
+     "diameter_in": 16,
+     "depth_in": 14,
+     "legs": 3
+    }
+   ],
+   "cymbals": [
+    {
+     "name": "hi-hat",
+     "diameter_in": 14,
+     "confidence": "assumed"
+    },
+    {
+     "name": "crash 1",
+     "diameter_in": 16,
+     "confidence": "assumed"
+    },
+    {
+     "name": "crash 2",
+     "diameter_in": 18,
+     "confidence": "assumed"
+    },
+    {
+     "name": "ride",
+     "diameter_in": 20,
+     "confidence": "assumed"
+    }
+   ],
+   "cymbal_look": "Traditional bronze finish (brand unknown)",
+   "throne": "Round black drum throne",
+   "placement": {
+    "position": [
+     1.05,
+     0.0,
+     2.16
+    ],
+    "footprint": [
+     1.8,
+     1.5
+    ],
+    "rotation_y": 90,
+    "facing": "The drummer sits against the bamboo (west) facing east into the room. The kick's front head faces east, toward the guitar wall.",
+    "throne_position": [
+     0.45,
+     0.0,
+     2.16
+    ],
+    "handedness": "Right-handed layout assumed: hi-hat on the drummer's left (north, glass side), floor toms on the right (south, door side), ride over the floor toms",
+    "local_layout_note": "Offsets in kit space: +forward = east, +right = south (drummer's right). Kick at forward 0.35. Snare at forward 0.0, right 0.0, height 0.65. Hi-hat at left 0.45. Rack toms over the kick. Floor toms at right 0.45-0.75. Crashes about 1.2-1.4 m high, either side. Ride at right 0.65.",
+    "confidence": "measured (plan) / assumed (layout)"
+   }
+  },
+  "guitars": [
+   {
+    "id": "gtr_les_paul",
+    "model": "Gibson Les Paul Studio, Gold Top",
+    "ref": "refs/gear/guitar_gibson_les_paul_studio_goldtop.png",
+    "look": "Gold metallic top with some wear, brown mahogany back and sides, black headstock with the Gibson logo, rosewood fretboard with trapezoid inlays, 2 humbuckers with cream rings and nickel covers, gold top-hat knobs, nickel Tune-o-matic bridge and stopbar",
+    "size": {
+     "overall_length": 1.0,
+     "body_width": 0.33,
+     "body_thickness": 0.05
+    },
+    "placement": {
+     "on": "single guitar stand",
+     "position": [
+      4.8,
+      0.0,
+      0.76
+     ],
+     "near": "guitar wall, glass end"
+    }
+   },
+   {
+    "id": "gtr_jaguar",
+    "model": "Fender Jaguar '65 reissue",
+    "ref": "refs/gear/guitar_fender_jaguar_65_reissue.png",
+    "look": "Sonic Blue offset body, white/mint 3-ply pickguard, chrome control plates (upper and lower), 2 single-coil pickups with chrome-edged frames, floating tremolo + bridge, rosewood fretboard with dot inlays, natural-finish headstock with the Fender logo",
+    "size": {
+     "overall_length": 0.98,
+     "body_width": 0.36,
+     "body_thickness": 0.045
+    },
+    "placement": {
+     "on": "guitar_rack",
+     "slot": 1
+    }
+   },
+   {
+    "id": "gtr_gretsch",
+    "model": "Gretsch Electromatic G5420T",
+    "ref": "refs/gear/guitar_gretsch_g5420t.png",
+    "look": "Hollow body, single cutaway, Aspen Green (pale grey-green metallic) top, f-holes, white body binding, silver pickguard with the Gretsch logo, 2 Filtertron humbuckers, Bigsby B60 vibrato tailpiece, black headstock with the Gretsch logo",
+    "size": {
+     "overall_length": 1.04,
+     "body_width": 0.41,
+     "body_thickness": 0.065
+    },
+    "placement": {
+     "on": "guitar_rack",
+     "slot": 2
+    }
+   },
+   {
+    "id": "bass_tagima",
+    "model": "Tagima Jazz Bass Special (4-string; the owner wrote 'Tajima')",
+    "ref": "refs/gear/bass_tagima_jazz_bass_special.png",
+    "look": "Gloss black jazz bass body, black pickguard, 2 single-coil pickups, chrome bridge and knobs, maple neck and fretboard with black block inlays, natural maple headstock",
+    "size": {
+     "overall_length": 1.17,
+     "body_width": 0.34,
+     "body_thickness": 0.045
+    },
+    "placement": {
+     "on": "guitar_rack",
+     "slot": 3
+    }
+   },
+   {
+    "id": "acoustic_hofma",
+    "model": "Hofma HMF 240 (acoustic-electric; the owner wrote 'Hoffman', and the logo in the photo reads Hofma)",
+    "ref": "refs/gear/acoustic_hofma_hmf240.png",
+    "look": "Thinline acoustic-electric with a single cutaway and two f-holes (no round soundhole), translucent wine-red satin finish, rosewood fretboard with dot inlays, red headstock with a gold H logo, preamp on the upper side",
+    "size": {
+     "overall_length": 1.0,
+     "body_width": 0.38,
+     "body_thickness": 0.08
+    },
+    "placement": {
+     "on": "leaning on a pouf or on a single stand",
+     "position": [
+      3.3,
+      0.0,
+      1.76
+     ]
+    }
+   }
+  ],
+  "guitar_amp": {
+   "id": "amp_blues_junior",
+   "model": "Fender Blues Junior, Lacquered Tweed",
+   "ref": "refs/gear/amp_fender_blues_junior_tweed.webp",
+   "look": "Lacquered tweed covering (diagonal yellow-tan weave, amber lacquer), oxblood/brown grille cloth with gold threads, chrome Fender script logo plate on a red background, chrome control panel on top facing up and back, dark leather handle with chrome caps",
+   "size": [
+    0.46,
+    0.41,
+    0.24
+   ],
+   "placement": {
+    "position": [
+     4.9,
+     0.0,
+     2.0
+    ],
+    "rotation_y": 270,
+    "against": "guitar wall, under the white fabric panel"
+   },
+   "on_top": "small table lamp",
+   "confidence": "spec"
+  },
+  "bass_amp": {
+   "id": "bass_amp",
+   "status": "Decided: the owner has no bass amp yet. Keep an Ampeg-style bass stack (head on a 4x10/8x10-style cab, black tolex, silver grille) as set dressing, as in the renders.",
+   "placement": {
+    "position": [
+     0.4,
+     0.0,
+     3.76
+    ],
+    "size": [
+     0.62,
+     1.15,
+     0.4
+    ],
+    "rotation_y": 90
+   },
+   "model": "Ampeg-style bass stack (generic, not a specific model)"
+  },
+  "other": [
+   {
+    "id": "guitar_rack",
+    "type": "3-slot floor guitar rack, black",
+    "position": [
+     4.85,
+     0.0,
+     3.16
+    ],
+    "rotation_y": 270,
+    "holds": [
+     "gtr_jaguar",
+     "gtr_gretsch",
+     "bass_tagima"
+    ]
+   },
+   {
+    "id": "mic_stand",
+    "type": "Boom mic stand, black tripod, with a large-diaphragm condenser in a shock mount pointing down",
+    "position": [
+     2.9,
+     0.0,
+     2.76
+    ],
+    "height": 1.9,
+    "confidence": "render"
+   }
+  ]
+ },
+ "furniture": [
+  {
+   "id": "desk",
+   "type": "Studio production desk, matte black",
+   "ref": "refs/gear/desk_reference.png",
+   "look": "Long worktop with a curved front edge and a cable grommet, on two pedestal cabinets under the ends. On top at each end is a raised rack bay with a raked (sloped) front, dark wood/brown accent rails and a flat top shelf for a studio monitor.",
+   "position": [
+    2.6,
+    0.0,
+    0.91
+   ],
+   "size": [
+    2.3,
+    0.75,
+    0.85
+   ],
+   "rack_bay_height_total": 1.0,
+   "rotation_y": 180,
+   "orientation": "The user side (curved front) faces north toward the glass. The user sits between the desk and the glass, back to the garden, facing the room. The display's back faces the room (as in the renders).",
+   "on_top": [
+    "27\" silver all-in-one display (iMac/Studio Display) facing north toward the chair",
+    "Mac mini",
+    "white keyboard + mouse on a dark desk mat",
+    "2 M-Audio BX5 Carbon studio monitors (the owner's) on the rack-bay tops, angled toward the chair; ref refs/gear/monitor_maudio_bx5_carbon_OWNER.webp"
+   ],
+   "confidence": "measured (plan) / reference image",
+   "status": "No final desk yet; the reference is the one used in the renders"
+  },
+  {
+   "id": "desk_chair",
+   "type": "Ergonomic mesh office chair, black (Aeron-style)",
+   "position": [
+    2.6,
+    0.0,
+    0.4
+   ],
+   "rotation_y": 0,
+   "note": "Between the desk and the glass, facing south toward the desk and room",
+   "confidence": "measured"
+  },
+  {
+   "id": "poufs",
+   "type": "2× round leather poufs, cognac / tan leather with visible stitching",
+   "positions": [
+    [
+     2.2,
+     0.0,
+     1.71
+    ],
+    [
+     2.9,
+     0.0,
+     1.71
+    ]
+   ],
+   "size_each": {
+    "diameter": 0.5,
+    "height": 0.45
+   },
+   "note": "Just south of the desk, on the room side",
+   "confidence": "render"
+  },
+  {
+   "id": "plant_NW",
+   "type": "Tall potted palm (areca / kentia), about 1.8 m, in a grey concrete planter",
+   "position": [
+    0.45,
+    0.0,
+    0.41
+   ],
+   "note": "Glass/drum corner. The plan shows a box labelled 'PA' here; see discrepancies.",
+   "confidence": "render"
+  },
+  {
+   "id": "plant_NE",
+   "type": "Medium potted plant (schefflera-like), about 1.2 m, in a grey planter",
+   "position": [
+    4.75,
+    0.0,
+    0.41
+   ],
+   "note": "Glass/guitar corner. The plan shows a second 'PA' box here.",
+   "confidence": "render"
+  }
+ ],
+ "rugs": [
+  {
+   "id": "rug_main",
+   "type": "Large vintage Persian rug, faded terracotta-red field with a beige/cream medallion and border",
+   "x_range": [
+    2.0,
+    4.7
+   ],
+   "z_range": [
+    1.36,
+    4.26
+   ],
+   "confidence": "render"
+  },
+  {
+   "id": "rug_drums",
+   "type": "Smaller Persian rug, deeper red and navy pattern",
+   "x_range": [
+    0.2,
+    1.95
+   ],
+   "z_range": [
+    1.06,
+    3.26
+   ],
+   "confidence": "render"
+  },
+  {
+   "id": "rug_desk",
+   "type": "Grey shaggy / heathered rug under the desk and chair",
+   "x_range": [
+    1.3,
+    3.9
+   ],
+   "z_range": [
+    0.06,
+    1.56
+   ],
+   "confidence": "render"
+  }
+ ],
+ "lighting": {
+  "concept": "Warm, low and moody. Recessed downlights in the soffit and clouds, warm table lamps, daylight through the north glazing, and a warm LED glow along the window head.",
+  "colour_temperature_K": 2700,
+  "downlights": {
+   "type": "Recessed round spot, small (about 8 cm visible), matte white trim, mounted in the fabric soffit and clouds",
+   "count": 17,
+   "positions": [
+    {
+     "host": "soffit west leg (over drums)",
+     "y": 2.15,
+     "points_xz": [
+      [
+       0.25,
+       0.58
+      ],
+      [
+       0.25,
+       1.56
+      ],
+      [
+       0.25,
+       2.2
+      ],
+      [
+       0.25,
+       2.84
+      ],
+      [
+       0.25,
+       3.81
+      ]
+     ]
+    },
+    {
+     "host": "soffit south leg (over wardrobe/entry)",
+     "y": 2.15,
+     "points_xz": [
+      [
+       1.0,
+       4.54
+      ],
+      [
+       1.83,
+       4.54
+      ],
+      [
+       2.66,
+       4.54
+      ],
+      [
+       3.7,
+       4.54
+      ]
+     ]
+    },
+    {
+     "host": "cloud_M3",
+     "y": 2.32,
+     "points_xz": [
+      [
+       1.56,
+       0.76
+      ],
+      [
+       2.57,
+       0.76
+      ],
+      [
+       3.55,
+       0.76
+      ]
+     ]
+    },
+    {
+     "host": "cloud_M2",
+     "y": 2.24,
+     "points_xz": [
+      [
+       2.66,
+       1.99
+      ],
+      [
+       3.7,
+       1.99
+      ],
+      [
+       4.68,
+       1.99
+      ]
+     ]
+    },
+    {
+     "host": "cloud_M1",
+     "y": 2.32,
+     "points_xz": [
+      [
+       3.7,
+       3.16
+      ],
+      [
+       4.68,
+       3.16
+      ]
+     ]
+    }
+   ],
+   "confidence": "measured (ceiling plan AC1.2)"
+  },
+  "led_strip": {
+   "type": "Warm LED strip (indirect) along the window head, washing down the glass and blinds",
+   "path": {
+    "x_range": [
+     0.0,
+     5.16
+    ],
+    "y": 2.4,
+    "z": 0.1
+   },
+   "confidence": "render (not on the drawings)"
+  },
+  "table_lamps": {
+   "count": 2,
+   "type": "Small table lamps, white/cream drum shade, chrome base",
+   "hosts": [
+    "amp_blues_junior",
+    "bass_amp"
+   ],
+   "confidence": "render"
+  },
+  "daylight": "Only from the north glazing. Soft, indirect daylight from above the garden. The stone front wall of the house is lit from the sky. No direct sun on the floor in the renders."
+ },
+ "materials": {
+  "plaster_white": {
+   "base_color": "#ECE7DF",
+   "roughness": 0.9,
+   "use": "walls, gypsum ceiling"
+  },
+  "fabric_white": {
+   "base_color": "#F1EEE8",
+   "roughness": 1.0,
+   "texture": "fine woven fabric, subtle speckle",
+   "use": "soffit, cloud M2, wall_E2, bass traps, wardrobe doors"
+  },
+  "wood_alabama": {
+   "base_color": "#6E4A2E",
+   "roughness": 0.55,
+   "texture": "vertical fine slats about 2 cm with dark grooves; walnut-like grain",
+   "use": "slatted panels, clouds M1/M3, frames, skirting, wood trims",
+   "ref": "Guararapes 'Alabama' MDF finish (owner will send a better reference)"
+  },
+  "bamboo": {
+   "base_color": "#C7A25E",
+   "roughness": 0.5,
+   "texture": "natural bamboo poles, nodes, slight sheen",
+   "use": "bamboo_diffuser"
+  },
+  "floor_oak_vinyl": {
+   "base_color": "#B8865A",
+   "roughness": 0.5,
+   "texture": "light oak planks",
+   "use": "floor"
+  },
+  "desk_black": {
+   "base_color": "#1C1C1C",
+   "roughness": 0.6,
+   "use": "desk"
+  },
+  "leather_cognac": {
+   "base_color": "#8A4F2B",
+   "roughness": 0.45,
+   "use": "poufs"
+  },
+  "glass": {
+   "transmission": 1.0,
+   "roughness": 0.02,
+   "use": "VA-01 (two layers)"
+  },
+  "window_frame_dark": {
+   "base_color": "#1E1B18",
+   "metalness": 0.6,
+   "roughness": 0.4,
+   "use": "outer window frame / mullions"
+  },
+  "stone_wall": {
+   "base_color": "#BDB6A8",
+   "texture": "irregular granite blocks with rusty-ochre staining, deep joints",
+   "use": "the house's front wall, seen through the glass (owner will send a better reference)"
+  },
+  "grass": {
+   "base_color": "#5C7A3A",
+   "use": "garden floor outside"
+  },
+  "note": "Colour values are my approximations from the renders. They'll be replaced once the owner's wood, fabric and stone references arrive."
+ },
+ "zones": [
+  {
+   "id": "control",
+   "label": "Production desk",
+   "x_range": [
+    1.2,
+    4.0
+   ],
+   "z_range": [
+    0.0,
+    1.56
+   ],
+   "anchor": "desk"
+  },
+  {
+   "id": "drums",
+   "label": "Drum corner",
+   "x_range": [
+    0.0,
+    2.0
+   ],
+   "z_range": [
+    0.86,
+    3.46
+   ],
+   "anchor": "bamboo_diffuser"
+  },
+  {
+   "id": "live",
+   "label": "Live / tracking floor",
+   "x_range": [
+    2.0,
+    4.7
+   ],
+   "z_range": [
+    1.36,
+    4.26
+   ],
+   "anchor": "mic_stand"
+  },
+  {
+   "id": "guitars",
+   "label": "Guitar wall",
+   "x_range": [
+    4.4,
+    5.16
+   ],
+   "z_range": [
+    0.16,
+    3.66
+   ],
+   "anchor": "amp_blues_junior"
+  },
+  {
+   "id": "storage",
+   "label": "Wardrobe and entry",
+   "x_range": [
+    0.0,
+    5.16
+   ],
+   "z_range": [
+    3.8,
+    5.46
+   ],
+   "anchor": "PA-01"
+  }
+ ],
+ "suggested_camera_views": [
+  {
+   "id": "to_window",
+   "label": "Toward the desk and glass",
+   "position": [
+    4.06,
+    1.6,
+    4.6
+   ],
+   "target": [
+    2.3,
+    1.2,
+    0.46
+   ],
+   "matches_render": "render_05, render_07, render_10, render_13"
+  },
+  {
+   "id": "entry",
+   "label": "From the door",
+   "position": [
+    3.7,
+    1.6,
+    4.56
+   ],
+   "target": [
+    1.5,
+    1.2,
+    1.46
+   ],
+   "matches_render": "render_03, render_09"
+  },
+  {
+   "id": "to_wardrobe",
+   "label": "Toward the wardrobe and door",
+   "position": [
+    4.3,
+    1.6,
+    0.86
+   ],
+   "target": [
+    1.5,
+    1.2,
+    5.16
+   ],
+   "matches_render": "render_04, render_11"
+  },
+  {
+   "id": "to_drums",
+   "label": "Drum wall",
+   "position": [
+    4.8,
+    1.5,
+    3.06
+   ],
+   "target": [
+    0.0,
+    1.0,
+    2.16
+   ],
+   "matches_render": "render_08, render_12"
+  },
+  {
+   "id": "desk_overhead",
+   "label": "Over the desk",
+   "position": [
+    3.6,
+    2.1,
+    1.86
+   ],
+   "target": [
+    2.4,
+    0.6,
+    0.26
+   ],
+   "matches_render": "render_06"
+  },
+  {
+   "id": "dollhouse",
+   "label": "Top-down cutaway",
+   "position": [
+    7.5,
+    7.5,
+    2.73
+   ],
+   "target": [
+    2.58,
+    0.0,
+    2.73
+   ]
+  }
+ ],
+ "asset_strategy_hint": {
+  "procedural_in_blender": [
+   "walls, floor, ceiling, soffit, clouds",
+   "slatted panels (geometry or normal map)",
+   "bamboo diffuser (instanced cylinders)",
+   "wardrobe, shelf, bass traps",
+   "window frames + glass",
+   "desk (boxes and bevels from the reference)"
+  ],
+  "tripo_from_owner_refs": [
+   "Tama Superstar Hyperdrive kit: generate the shells; cymbals and stands may need cleanup or a separate kit-part pass",
+   "Gibson Les Paul Studio Gold Top",
+   "Fender Jaguar '65",
+   "Gretsch G5420T",
+   "Tagima Jazz Bass",
+   "Hofma HMF 240",
+   "Fender Blues Junior Tweed"
+  ],
+  "tripo_or_library": [
+   "leather poufs",
+   "office chair",
+   "potted plants",
+   "mic stand + condenser",
+   "table lamps",
+   "studio monitors",
+   "guitar stands and rack"
+  ],
+  "textures_or_photos": [
+   "Persian rugs (flat planes with photo textures)",
+   "stone front wall",
+   "grass",
+   "bamboo",
+   "Alabama wood"
+  ]
+ }
+}

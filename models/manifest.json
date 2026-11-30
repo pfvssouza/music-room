@@ -1,0 +1,8 @@
+{
+ "models": [
+  "tripo_bamboo",
+  "tripo_furniture",
+  "tripo_gear_drums",
+  "tripo_gear_other"
+ ]
+}
