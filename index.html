@@ -95,13 +95,10 @@ const NOISE_GLSL = `
                 mix( mix( rvHash( i + vec3( 0., 0., 1. ) ), rvHash( i + vec3( 1., 0., 1. ) ), f.x ), mix( rvHash( i + vec3( 0., 1., 1. ) ), rvHash( i + vec3( 1., 1., 1. ) ), f.x ), f.y ), f.z );
   }
   float rvNoise( vec3 p ) { return 0.55 * rvNoise3( p * 3.0 ) + 0.3 * rvNoise3( p * 11.0 ) + 0.15 * rvNoise3( p * 37.0 ); }`;
-// Per material (by name): drum shells get a clear coat (sharp lacquer reflection over a rougher sparkle base);
-// fabrics a soft rim (sheen); the sheer curtain lets the light behind it through and thickens at grazing angles.
-const MAT_TWEAKS = {
-  "Drum Shell": { physical: { clearcoat: 1, clearcoatRoughness: 0.03 }, roughness: 0.55, metalness: 0.2 },
-  "Sheer curtain": { curtain: true, opacity: 0.45, sheen: 0.6 },
-};
-const FABRIC = /^(Rug - |Fabric|Lamp shade|Material_tripo_node_c458789b)/;   // last: office chair fabric
+// Material values (clear coat, roughness, opacity) come from the master via the GLB. Web-only shading extras are
+// Blender material custom properties, exported as glTF extras (userData): web_sheen = soft fabric rim strength;
+// web_curtain = light through the weave + thicker at grazing angles. MAT_TWEAKS: page-only overrides (none now).
+const MAT_TWEAKS = {};
 
 const lutF = new Float32Array(await getBuf(LUT_URL));
 const lutH = new Uint16Array(LUT_N ** 3 * 4);
@@ -248,8 +245,8 @@ function makeMat(srcMat, info, lmInfo, tw, probe) {
     if (mt.roughness !== undefined) m.roughness = mt.roughness;
     if (mt.metalness !== undefined) m.metalness = mt.metalness;
     if (mt.opacity !== undefined) m.opacity = mt.opacity;
-    const sheen = mt.sheen ?? (FABRIC.test(srcMat.name) ? 0.5 : 0);
-    const curtain = !!mt.curtain;
+    const sheen = mt.sheen ?? (srcMat.userData.web_sheen || 0);
+    const curtain = !!(mt.curtain ?? srcMat.userData.web_curtain);
     const emissive = m.emissive && m.emissive.getHex() !== 0;
     // roughness variation on glossy opaque surfaces: [amplitude, offset]
     const rv = !m.transparent && !emissive && m.roughness < 0.6 ? (m.metalness > 0.5 ? [0.08, 0.02] : [0.14, 0.03]) : null;
