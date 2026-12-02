@@ -73,6 +73,37 @@ const physPars = THREE.ShaderChunk.lights_physical_pars_fragment;
 if (!physPars.includes(IBL_DIFFUSE)) console.warn("IBL diffuse line not found");
 const physParsNoIblDiffuse = physPars.replace(IBL_DIFFUSE, "");
 
+// Box-projected reflections: a probe is a picture of the room from one point; looked up as if infinitely far,
+// reflections slide over surfaces and read as plastic. Intersect the reflection ray with the room's box and
+// look up the direction from the probe to that hit point instead (blended back to plain by roughness).
+const ROOM_BOX = { min: [0, 0, 0], max: [5.16, 2.44, 5.46] };     // three.js metres (Blender x, z, -y)
+const PROBE_POS = { "probe_desk.hdr": [2.6, 1.35, 0.45], "probe_room.hdr": [3.3, 1.45, 2.8], "probe_drums.hdr": [1.9, 1.45, 2.0] };
+const ENV_LINE = "reflectVec = inverseTransformDirection( reflectVec, viewMatrix );";
+const envPars = THREE.ShaderChunk.envmap_physical_pars_fragment;
+if (!envPars.includes(ENV_LINE)) console.warn("env reflect line not found");
+const envParsBox = envPars.replace(ENV_LINE, ENV_LINE + `
+    if ( all( greaterThan( vBoxWorldPos, boxMin ) ) && all( lessThan( vBoxWorldPos, boxMax ) ) ) {
+      vec3 rb = max( ( boxMax - vBoxWorldPos ) / reflectVec, ( boxMin - vBoxWorldPos ) / reflectVec );
+      vec3 hit = vBoxWorldPos + reflectVec * min( min( rb.x, rb.y ), rb.z );
+      reflectVec = normalize( mix( normalize( hit - probePos ), reflectVec, roughness * roughness ) );
+    }`);
+// Small, smooth roughness variation in world space (wear, smudges): perfectly even gloss reads as plastic.
+const NOISE_GLSL = `
+  float rvHash( vec3 p ) { p = fract( p * 0.3183099 + 0.1 ); p *= 17.0; return fract( p.x * p.y * p.z * ( p.x + p.y + p.z ) ); }
+  float rvNoise3( vec3 x ) {
+    vec3 i = floor( x ), f = fract( x ); f = f * f * ( 3.0 - 2.0 * f );
+    return mix( mix( mix( rvHash( i ), rvHash( i + vec3( 1., 0., 0. ) ), f.x ), mix( rvHash( i + vec3( 0., 1., 0. ) ), rvHash( i + vec3( 1., 1., 0. ) ), f.x ), f.y ),
+                mix( mix( rvHash( i + vec3( 0., 0., 1. ) ), rvHash( i + vec3( 1., 0., 1. ) ), f.x ), mix( rvHash( i + vec3( 0., 1., 1. ) ), rvHash( i + vec3( 1., 1., 1. ) ), f.x ), f.y ), f.z );
+  }
+  float rvNoise( vec3 p ) { return 0.55 * rvNoise3( p * 3.0 ) + 0.3 * rvNoise3( p * 11.0 ) + 0.15 * rvNoise3( p * 37.0 ); }`;
+// Per material (by name): drum shells get a clear coat (sharp lacquer reflection over a rougher sparkle base);
+// fabrics a soft rim (sheen); the sheer curtain lets the light behind it through and thickens at grazing angles.
+const MAT_TWEAKS = {
+  "Drum Shell": { physical: { clearcoat: 1, clearcoatRoughness: 0.03 }, roughness: 0.55, metalness: 0.2 },
+  "Sheer curtain": { curtain: true, opacity: 0.45, sheen: 0.6 },
+};
+const FABRIC = /^(Rug - |Fabric|Lamp shade|Material_tripo_node_c458789b)/;   // last: office chair fabric
+
 const lutF = new Float32Array(await getBuf(LUT_URL));
 const lutH = new Uint16Array(LUT_N ** 3 * 4);
 for (let i = 0; i < LUT_N ** 3; i++) {
@@ -194,7 +225,23 @@ const mergeStats = { groups: groups.size, merged: [...groups.values()].filter((v
 pageTex.forEach(countTex);
 
 function makeMat(srcMat, info, lmInfo, tw, probe) {
-    const m = srcMat.clone();                      // shared materials can carry different light maps
+    let m = srcMat.clone();                        // shared materials can carry different light maps
+    const mt = MAT_TWEAKS[srcMat.name] || {};
+    if (mt.physical) {                             // standard -> physical, keeping every standard setting
+      const p = new THREE.MeshPhysicalMaterial();
+      THREE.MeshStandardMaterial.prototype.copy.call(p, m);
+      p.defines = { STANDARD: "", PHYSICAL: "" };
+      Object.assign(p, mt.physical); m = p;
+    }
+    if (mt.roughness !== undefined) m.roughness = mt.roughness;
+    if (mt.metalness !== undefined) m.metalness = mt.metalness;
+    if (mt.opacity !== undefined) m.opacity = mt.opacity;
+    const sheen = mt.sheen ?? (FABRIC.test(srcMat.name) ? 0.5 : 0);
+    const curtain = !!mt.curtain;
+    const emissive = m.emissive && m.emissive.getHex() !== 0;
+    // roughness variation on glossy opaque surfaces: [amplitude, offset]
+    const rv = !m.transparent && !emissive && m.roughness < 0.6 ? (m.metalness > 0.5 ? [0.08, 0.02] : [0.14, 0.03]) : null;
+    const pp = PROBE_POS[manifest.probes[probe]];
     const lm = lmInfo ? pageTex[lmInfo.page] : null;
     if (lm) pageMats[lmInfo.page].push(m);
     m.side = THREE.DoubleSide;                     // Cycles renders both sides; single-sided hoops showed holes
@@ -210,6 +257,34 @@ function makeMat(srcMat, info, lmInfo, tw, probe) {
     if (m.transparent) m.depthWrite = false;          // see-through drum heads must not hide what's behind them
     m.onBeforeCompile = (shader) => {
       shader.uniforms.viewLut = { value: viewLut };
+      shader.uniforms.boxMin = { value: new THREE.Vector3(...ROOM_BOX.min) };
+      shader.uniforms.boxMax = { value: new THREE.Vector3(...ROOM_BOX.max) };
+      shader.uniforms.probePos = { value: new THREE.Vector3(...pp) };
+      shader.vertexShader = "varying vec3 vBoxWorldPos;\n" + shader.vertexShader.replace("#include <project_vertex>",
+        "#include <project_vertex>\n  vBoxWorldPos = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;");
+      shader.fragmentShader = "uniform vec3 boxMin, boxMax, probePos;\nvarying vec3 vBoxWorldPos;\n" + (rv ? NOISE_GLSL + "\n" : "") +
+        shader.fragmentShader.replace("#include <envmap_physical_pars_fragment>", envParsBox);
+      if (rv) {
+        shader.uniforms.roughVar = { value: new THREE.Vector2(...rv) };
+        shader.fragmentShader = "uniform vec2 roughVar;\n" + shader.fragmentShader.replace("#include <roughnessmap_fragment>",
+          "#include <roughnessmap_fragment>\n  roughnessFactor = clamp( roughnessFactor + ( rvNoise( vBoxWorldPos ) - 0.5 ) * roughVar.x + roughVar.y, 0.0, 1.0 );");
+      }
+      if (sheen) {
+        shader.uniforms.sheenAmt = { value: sheen };
+        shader.fragmentShader = "uniform float sheenAmt;\n" + shader.fragmentShader.replace("#include <aomap_fragment>",
+          `{ float nvS = saturate( dot( normal, normalize( vViewPosition ) ) );
+             reflectedLight.indirectDiffuse *= 1.0 + sheenAmt * pow( 1.0 - nvS, 4.0 ); }
+           #include <aomap_fragment>`);
+      }
+      if (curtain) shader.fragmentShader = shader.fragmentShader.replace("#include <opaque_fragment>",
+        `{ vec3 vdC = normalize( vViewPosition );
+           float nvC = abs( dot( normal, vdC ) );
+           // light from behind, diffused by the weave (blurred probe lookup straight through the fabric)
+           vec3 thru = inverseTransformDirection( -vdC, viewMatrix );
+           outgoingLight += diffuseColor.rgb * textureCubeUV( envMap, thru, 0.6 ).rgb * envMapIntensity * 0.5;
+           // more threads in the line of sight at grazing angles
+           diffuseColor.a = mix( diffuseColor.a, 0.96, pow( 1.0 - nvC, 2.0 ) ); }
+         #include <opaque_fragment>`);
       if (lm) shader.fragmentShader = shader.fragmentShader.replace("#include <lights_physical_pars_fragment>", physParsNoIblDiffuse);
       if (occ) {
         shader.uniforms.specOccRef = { value: occ };
@@ -225,7 +300,7 @@ function makeMat(srcMat, info, lmInfo, tw, probe) {
            #include <lights_fragment_end>`);
       }
     };
-    m.customProgramCacheKey = () => (lm ? "lm" : "nolm") + (occ ? "so" : "");
+    m.customProgramCacheKey = () => (lm ? "lm" : "nolm") + (occ ? "so" : "") + (rv ? "rv" : "") + (sheen ? "sh" : "") + (curtain ? "cu" : "") + "box";
     m.needsUpdate = true;
     return m;
 }

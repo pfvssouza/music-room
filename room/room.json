@@ -16,10 +16,10 @@
      0.5
     ]
    },
-   "channel": 0,
+   "channel": 1,
    "probe": 1,
    "orig": "Floor - vinyl",
-   "lm_mean": 0.466,
+   "lm_mean": 0.4662,
    "lm_size": 1024
   },
   "Wall_west": {
@@ -67,7 +67,7 @@
    "channel": 1,
    "probe": 2,
    "orig": "Panel W_glass_side - backing",
-   "lm_mean": 0.1165,
+   "lm_mean": 0.153,
    "lm_size": 1024
   },
   "Panel_W_glass_side_slats": {
@@ -83,7 +83,7 @@
    "channel": 1,
    "probe": 2,
    "orig": "Panel W_glass_side - slats",
-   "lm_mean": 0.1495,
+   "lm_mean": 0.1948,
    "lm_size": 1024
   },
   "Panel_W_glass_side_end_trims": {
@@ -99,7 +99,7 @@
    "channel": 1,
    "probe": 2,
    "orig": "Panel W_glass_side - end trims",
-   "lm_mean": 0.1415,
+   "lm_mean": 0.1691,
    "lm_size": 1024
   },
   "Panel_W_door_side_backing": {
@@ -1083,7 +1083,7 @@
    "channel": 0,
    "probe": 2,
    "orig": "cymbal stand 3d model",
-   "lm_mean": 0.2234,
+   "lm_mean": 0.2307,
    "lm_size": 1024
   },
   "cymbal_stand_3d_model_001": {
@@ -1131,7 +1131,7 @@
    "channel": 0,
    "probe": 2,
    "orig": "Hihat Stand",
-   "lm_mean": 0.2785,
+   "lm_mean": 0.2799,
    "lm_size": 1024
   },
   "Throne": {
@@ -1515,7 +1515,7 @@
    "channel": 1,
    "probe": 0,
    "orig": "Plant NW - areca palm (Tripo)",
-   "lm_mean": 0.1547,
+   "lm_mean": 0.2032,
    "lm_size": 1024
   },
   "Plant_NW_areca_palm_Tripo_002": {
@@ -1531,7 +1531,7 @@
    "channel": 1,
    "probe": 2,
    "orig": "Plant NW - areca palm (Tripo).002",
-   "lm_mean": 0.1205,
+   "lm_mean": 0.1753,
    "lm_size": 1024
   },
   "Rug_main": {
