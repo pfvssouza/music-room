@@ -1,0 +1,818 @@
+{
+ "lm_scale": 0.25,
+ "probes": [
+  "probe_desk.hdr",
+  "probe_room.hdr",
+  "probe_drums.hdr"
+ ],
+ "objects": {
+  "Floor_vinyl": {
+   "lm": "Floor_vinyl_lm.ktx2",
+   "channel": 0,
+   "probe": 1,
+   "orig": "Floor - vinyl",
+   "lm_mean": 0.466,
+   "lm_size": 1024
+  },
+  "Wall_west": {
+   "lm": "Wall_west_lm.ktx2",
+   "channel": 1,
+   "probe": 2,
+   "orig": "Wall - west",
+   "lm_mean": 0.3979,
+   "lm_size": 1024
+  },
+  "Skirting_west": {
+   "lm": "Skirting_west_lm.ktx2",
+   "channel": 1,
+   "probe": 2,
+   "orig": "Skirting - west",
+   "lm_mean": 0.2856,
+   "lm_size": 1024
+  },
+  "Panel_W_glass_side_backing": {
+   "lm": "Panel_W_glass_side_backing_lm.ktx2",
+   "channel": 1,
+   "probe": 2,
+   "orig": "Panel W_glass_side - backing",
+   "lm_mean": 0.1165,
+   "lm_size": 1024
+  },
+  "Panel_W_glass_side_slats": {
+   "lm": "Panel_W_glass_side_slats_lm.ktx2",
+   "channel": 1,
+   "probe": 2,
+   "orig": "Panel W_glass_side - slats",
+   "lm_mean": 0.1495,
+   "lm_size": 1024
+  },
+  "Panel_W_glass_side_end_trims": {
+   "lm": "Panel_W_glass_side_end_trims_lm.ktx2",
+   "channel": 1,
+   "probe": 2,
+   "orig": "Panel W_glass_side - end trims",
+   "lm_mean": 0.1415,
+   "lm_size": 1024
+  },
+  "Panel_W_door_side_backing": {
+   "lm": "Panel_W_door_side_backing_lm.ktx2",
+   "channel": 1,
+   "probe": 2,
+   "orig": "Panel W_door_side - backing",
+   "lm_mean": 0.2779,
+   "lm_size": 1024
+  },
+  "Panel_W_door_side_slats": {
+   "lm": "Panel_W_door_side_slats_lm.ktx2",
+   "channel": 1,
+   "probe": 2,
+   "orig": "Panel W_door_side - slats",
+   "lm_mean": 0.3774,
+   "lm_size": 1024
+  },
+  "Panel_W_door_side_end_trims": {
+   "lm": "Panel_W_door_side_end_trims_lm.ktx2",
+   "channel": 1,
+   "probe": 2,
+   "orig": "Panel W_door_side - end trims",
+   "lm_mean": 0.3903,
+   "lm_size": 1024
+  },
+  "Bass_trap_SW": {
+   "lm": "Bass_trap_SW_lm.ktx2",
+   "channel": 1,
+   "probe": 2,
+   "orig": "Bass trap - SW",
+   "lm_mean": 0.4554,
+   "lm_size": 1024
+  },
+  "Wall_east": {
+   "lm": "Wall_east_lm.ktx2",
+   "channel": 1,
+   "probe": 1,
+   "orig": "Wall - east",
+   "lm_mean": 0.4343,
+   "lm_size": 1024
+  },
+  "Skirting_east": {
+   "lm": "Skirting_east_lm.ktx2",
+   "channel": 1,
+   "probe": 1,
+   "orig": "Skirting - east",
+   "lm_mean": 0.3707,
+   "lm_size": 1024
+  },
+  "Panel_E3_backing": {
+   "lm": "Panel_E3_backing_lm.ktx2",
+   "channel": 1,
+   "probe": 0,
+   "orig": "Panel E3 - backing",
+   "lm_mean": 0.1319,
+   "lm_size": 1024
+  },
+  "Panel_E3_slats": {
+   "lm": "Panel_E3_slats_lm.ktx2",
+   "channel": 1,
+   "probe": 0,
+   "orig": "Panel E3 - slats",
+   "lm_mean": 0.1966,
+   "lm_size": 1024
+  },
+  "Panel_E3_end_trims": {
+   "lm": "Panel_E3_end_trims_lm.ktx2",
+   "channel": 1,
+   "probe": 0,
+   "orig": "Panel E3 - end trims",
+   "lm_mean": 0.2947,
+   "lm_size": 1024
+  },
+  "Panel_E2_white_fabric": {
+   "lm": "Panel_E2_white_fabric_lm.ktx2",
+   "channel": 1,
+   "probe": 1,
+   "orig": "Panel E2 - white fabric",
+   "lm_mean": 0.4916,
+   "lm_size": 1024
+  },
+  "Panel_E1_backing": {
+   "lm": "Panel_E1_backing_lm.ktx2",
+   "channel": 1,
+   "probe": 1,
+   "orig": "Panel E1 - backing",
+   "lm_mean": 0.1649,
+   "lm_size": 1024
+  },
+  "Panel_E1_slats": {
+   "lm": "Panel_E1_slats_lm.ktx2",
+   "channel": 1,
+   "probe": 1,
+   "orig": "Panel E1 - slats",
+   "lm_mean": 0.2238,
+   "lm_size": 1024
+  },
+  "Panel_E1_end_trims": {
+   "lm": "Panel_E1_end_trims_lm.ktx2",
+   "channel": 1,
+   "probe": 1,
+   "orig": "Panel E1 - end trims",
+   "lm_mean": 0.3209,
+   "lm_size": 1024
+  },
+  "Bass_trap_SE": {
+   "lm": "Bass_trap_SE_lm.ktx2",
+   "channel": 1,
+   "probe": 1,
+   "orig": "Bass trap - SE",
+   "lm_mean": 0.2192,
+   "lm_size": 1024
+  },
+  "Wall_south": {
+   "lm": "Wall_south_lm.ktx2",
+   "channel": 1,
+   "probe": 1,
+   "orig": "Wall - south",
+   "lm_mean": 0.4771,
+   "lm_size": 1024
+  },
+  "Door_PA_01_leaf": {
+   "lm": "Door_PA_01_leaf_lm.ktx2",
+   "channel": 1,
+   "probe": 1,
+   "orig": "Door PA-01 - leaf",
+   "lm_mean": 0.3915,
+   "lm_size": 1024
+  },
+  "Door_PA_01_frame": {
+   "lm": "Door_PA_01_frame_lm.ktx2",
+   "channel": 1,
+   "probe": 1,
+   "orig": "Door PA-01 - frame",
+   "lm_mean": 0.3201,
+   "lm_size": 1024
+  },
+  "Door_PA_01_lever": {
+   "lm": "Door_PA_01_lever_lm.ktx2",
+   "channel": 1,
+   "probe": 1,
+   "orig": "Door PA-01 - lever",
+   "lm_mean": 0,
+   "lm_size": 256
+  },
+  "Wardrobe_carcass": {
+   "lm": "Wardrobe_carcass_lm.ktx2",
+   "channel": 1,
+   "probe": 1,
+   "orig": "Wardrobe - carcass",
+   "lm_mean": 0.3789,
+   "lm_size": 1024
+  },
+  "Wardrobe_door_1": {
+   "lm": "Wardrobe_door_1_lm.ktx2",
+   "channel": 1,
+   "probe": 2,
+   "orig": "Wardrobe - door 1",
+   "lm_mean": 0.4311,
+   "lm_size": 1024
+  },
+  "Wardrobe_door_2": {
+   "lm": "Wardrobe_door_2_lm.ktx2",
+   "channel": 1,
+   "probe": 1,
+   "orig": "Wardrobe - door 2",
+   "lm_mean": 0.4702,
+   "lm_size": 1024
+  },
+  "Wardrobe_door_3": {
+   "lm": "Wardrobe_door_3_lm.ktx2",
+   "channel": 1,
+   "probe": 1,
+   "orig": "Wardrobe - door 3",
+   "lm_mean": 0.4644,
+   "lm_size": 1024
+  },
+  "Wardrobe_door_4": {
+   "lm": "Wardrobe_door_4_lm.ktx2",
+   "channel": 1,
+   "probe": 1,
+   "orig": "Wardrobe - door 4",
+   "lm_mean": 0.443,
+   "lm_size": 1024
+  },
+  "Open_shelf_niche": {
+   "lm": "Open_shelf_niche_lm.ktx2",
+   "channel": 1,
+   "probe": 1,
+   "orig": "Open shelf niche",
+   "lm_mean": 0.2171,
+   "lm_size": 1024
+  },
+  "Wall_north_head_over_glass": {
+   "lm": "Wall_north_head_over_glass_lm.ktx2",
+   "channel": 1,
+   "probe": 0,
+   "orig": "Wall - north head over glass",
+   "lm_mean": 0.3392,
+   "lm_size": 1024
+  },
+  "Window_VA_01_frames": {
+   "lm": "Window_VA_01_frames_lm.ktx2",
+   "channel": 1,
+   "probe": 0,
+   "orig": "Window VA-01 - frames",
+   "lm_mean": 0.2373,
+   "lm_size": 1024
+  },
+  "Window_VA_01_glass_inner": {
+   "lm": null,
+   "channel": 0,
+   "probe": 0,
+   "orig": "Window VA-01 - glass inner"
+  },
+  "Window_VA_01_glass_outer": {
+   "lm": null,
+   "channel": 0,
+   "probe": 0,
+   "orig": "Window VA-01 - glass outer"
+  },
+  "Blind_1_roman_dark_wood": {
+   "lm": "Blind_1_roman_dark_wood_lm.ktx2",
+   "channel": 1,
+   "probe": 0,
+   "orig": "Blind 1 - roman, dark wood",
+   "lm_mean": 0.2569,
+   "lm_size": 1024
+  },
+  "Blind_2_roman_dark_wood": {
+   "lm": "Blind_2_roman_dark_wood_lm.ktx2",
+   "channel": 1,
+   "probe": 0,
+   "orig": "Blind 2 - roman, dark wood",
+   "lm_mean": 0.2858,
+   "lm_size": 1024
+  },
+  "Sheer_curtain_west": {
+   "lm": null,
+   "channel": 0,
+   "probe": 0,
+   "orig": "Sheer curtain - west"
+  },
+  "Sheer_curtain_east": {
+   "lm": null,
+   "channel": 0,
+   "probe": 0,
+   "orig": "Sheer curtain - east"
+  },
+  "Ceiling_gypsum": {
+   "lm": "Ceiling_gypsum_lm.ktx2",
+   "channel": 1,
+   "probe": 1,
+   "orig": "Ceiling - gypsum",
+   "lm_mean": 0.4301,
+   "lm_size": 1024
+  },
+  "Soffit_L_fabric": {
+   "lm": "Soffit_L_fabric_lm.ktx2",
+   "channel": 1,
+   "probe": 1,
+   "orig": "Soffit - L (fabric)",
+   "lm_mean": 0.3374,
+   "lm_size": 1024
+  },
+  "Soffit_wood_trim": {
+   "lm": "Soffit_wood_trim_lm.ktx2",
+   "channel": 1,
+   "probe": 1,
+   "orig": "Soffit - wood trim",
+   "lm_mean": 0.3226,
+   "lm_size": 1024
+  },
+  "Ceiling_window_strip": {
+   "lm": "Ceiling_window_strip_lm.ktx2",
+   "channel": 1,
+   "probe": 0,
+   "orig": "Ceiling - window strip",
+   "lm_mean": 0.2152,
+   "lm_size": 1024
+  },
+  "LED_strip_window_head": {
+   "lm": "LED_strip_window_head_lm.ktx2",
+   "channel": 1,
+   "probe": 0,
+   "orig": "LED strip - window head",
+   "lm_mean": 0,
+   "lm_size": 1024
+  },
+  "Cloud_M3_backing": {
+   "lm": "Cloud_M3_backing_lm.ktx2",
+   "channel": 1,
+   "probe": 0,
+   "orig": "Cloud M3 - backing",
+   "lm_mean": 0.1178,
+   "lm_size": 1024
+  },
+  "Cloud_M3_slats": {
+   "lm": "Cloud_M3_slats_lm.ktx2",
+   "channel": 1,
+   "probe": 0,
+   "orig": "Cloud M3 - slats",
+   "lm_mean": 0.1894,
+   "lm_size": 1024
+  },
+  "Cloud_M3_frame": {
+   "lm": "Cloud_M3_frame_lm.ktx2",
+   "channel": 1,
+   "probe": 0,
+   "orig": "Cloud M3 - frame",
+   "lm_mean": 0.2866,
+   "lm_size": 1024
+  },
+  "Cloud_M2_white_fabric": {
+   "lm": "Cloud_M2_white_fabric_lm.ktx2",
+   "channel": 1,
+   "probe": 1,
+   "orig": "Cloud M2 - white fabric",
+   "lm_mean": 0.3557,
+   "lm_size": 1024
+  },
+  "Cloud_M2_wood_edge": {
+   "lm": "Cloud_M2_wood_edge_lm.ktx2",
+   "channel": 1,
+   "probe": 1,
+   "orig": "Cloud M2 - wood edge",
+   "lm_mean": 0.2678,
+   "lm_size": 1024
+  },
+  "Cloud_M1_backing": {
+   "lm": "Cloud_M1_backing_lm.ktx2",
+   "channel": 1,
+   "probe": 1,
+   "orig": "Cloud M1 - backing",
+   "lm_mean": 0.1277,
+   "lm_size": 1024
+  },
+  "Cloud_M1_slats": {
+   "lm": "Cloud_M1_slats_lm.ktx2",
+   "channel": 1,
+   "probe": 1,
+   "orig": "Cloud M1 - slats",
+   "lm_mean": 0.1966,
+   "lm_size": 1024
+  },
+  "Cloud_M1_frame": {
+   "lm": "Cloud_M1_frame_lm.ktx2",
+   "channel": 1,
+   "probe": 1,
+   "orig": "Cloud M1 - frame",
+   "lm_mean": 0.2427,
+   "lm_size": 1024
+  },
+  "Downlights_lenses": {
+   "lm": "Downlights_lenses_lm.ktx2",
+   "channel": 1,
+   "probe": 2,
+   "orig": "Downlights - lenses",
+   "lm_mean": 0,
+   "lm_size": 1024
+  },
+  "Downlights_trims": {
+   "lm": "Downlights_trims_lm.ktx2",
+   "channel": 1,
+   "probe": 2,
+   "orig": "Downlights - trims",
+   "lm_mean": 0.3718,
+   "lm_size": 1024
+  },
+  "Garden_grass": {
+   "lm": "Garden_grass_lm.ktx2",
+   "channel": 1,
+   "probe": 0,
+   "orig": "Garden - grass",
+   "lm_mean": 0.3784,
+   "lm_size": 512
+  },
+  "House_front_wall_stone": {
+   "lm": "House_front_wall_stone_lm.ktx2",
+   "channel": 1,
+   "probe": 0,
+   "orig": "House front wall - stone",
+   "lm_mean": 0.4398,
+   "lm_size": 512
+  },
+  "Garden_side_wall_west": {
+   "lm": "Garden_side_wall_west_lm.ktx2",
+   "channel": 1,
+   "probe": 0,
+   "orig": "Garden side wall - west",
+   "lm_mean": 0.3819,
+   "lm_size": 512
+  },
+  "Garden_side_wall_east": {
+   "lm": "Garden_side_wall_east_lm.ktx2",
+   "channel": 1,
+   "probe": 0,
+   "orig": "Garden side wall - east",
+   "lm_mean": 0.3842,
+   "lm_size": 512
+  },
+  "Kick_Drum": {
+   "lm": "Kick_Drum_lm.ktx2",
+   "channel": 1,
+   "probe": 2,
+   "orig": "Kick Drum",
+   "lm_mean": 0.2627,
+   "lm_size": 512
+  },
+  "Snare": {
+   "lm": "Snare_lm.ktx2",
+   "channel": 1,
+   "probe": 2,
+   "orig": "Snare",
+   "lm_mean": 0.2974,
+   "lm_size": 512
+  },
+  "Floor_Tom_14": {
+   "lm": "Floor_Tom_14_lm.ktx2",
+   "channel": 1,
+   "probe": 2,
+   "orig": "Floor Tom 14",
+   "lm_mean": 0.3018,
+   "lm_size": 512
+  },
+  "Rack_Tom_10": {
+   "lm": "Rack_Tom_10_lm.ktx2",
+   "channel": 1,
+   "probe": 2,
+   "orig": "Rack Tom 10",
+   "lm_mean": 0.2387,
+   "lm_size": 512
+  },
+  "Rack_Tom_12": {
+   "lm": "Rack_Tom_12_lm.ktx2",
+   "channel": 1,
+   "probe": 2,
+   "orig": "Rack Tom 12",
+   "lm_mean": 0.2514,
+   "lm_size": 512
+  },
+  "Floor_Tom_16": {
+   "lm": "Floor_Tom_16_lm.ktx2",
+   "channel": 1,
+   "probe": 2,
+   "orig": "Floor Tom 16",
+   "lm_mean": 0.358,
+   "lm_size": 512
+  },
+  "Hihat_Top": {
+   "lm": "Hihat_Top_lm.ktx2",
+   "channel": 0,
+   "probe": 2,
+   "orig": "Hihat Top",
+   "lm_mean": 0,
+   "lm_size": 512
+  },
+  "Hihat_Bottom": {
+   "lm": "Hihat_Bottom_lm.ktx2",
+   "channel": 0,
+   "probe": 2,
+   "orig": "Hihat Bottom",
+   "lm_mean": 0,
+   "lm_size": 512
+  },
+  "Crash_16": {
+   "lm": "Crash_16_lm.ktx2",
+   "channel": 0,
+   "probe": 2,
+   "orig": "Crash 16",
+   "lm_mean": 0,
+   "lm_size": 512
+  },
+  "Crash_18": {
+   "lm": "Crash_18_lm.ktx2",
+   "channel": 0,
+   "probe": 2,
+   "orig": "Crash 18",
+   "lm_mean": 0,
+   "lm_size": 1024
+  },
+  "Ride": {
+   "lm": "Ride_lm.ktx2",
+   "channel": 0,
+   "probe": 2,
+   "orig": "Ride",
+   "lm_mean": 0,
+   "lm_size": 512
+  },
+  "Snare_Stand": {
+   "lm": "Snare_Stand_lm.ktx2",
+   "channel": 0,
+   "probe": 2,
+   "orig": "Snare Stand",
+   "lm_mean": 0.2265,
+   "lm_size": 512
+  },
+  "cymbal_stand_3d_model": {
+   "lm": "cymbal_stand_3d_model_lm.ktx2",
+   "channel": 0,
+   "probe": 2,
+   "orig": "cymbal stand 3d model",
+   "lm_mean": 0.2234,
+   "lm_size": 1024
+  },
+  "cymbal_stand_3d_model_001": {
+   "lm": "cymbal_stand_3d_model_001_lm.ktx2",
+   "channel": 0,
+   "probe": 2,
+   "orig": "cymbal stand 3d model.001",
+   "lm_mean": 0.247,
+   "lm_size": 1024
+  },
+  "cymbal_stand_3d_model_002": {
+   "lm": "cymbal_stand_3d_model_002_lm.ktx2",
+   "channel": 0,
+   "probe": 2,
+   "orig": "cymbal stand 3d model.002",
+   "lm_mean": 0.2583,
+   "lm_size": 1024
+  },
+  "Hihat_Stand": {
+   "lm": "Hihat_Stand_lm.ktx2",
+   "channel": 0,
+   "probe": 2,
+   "orig": "Hihat Stand",
+   "lm_mean": 0.2785,
+   "lm_size": 1024
+  },
+  "Throne": {
+   "lm": "Throne_lm.ktx2",
+   "channel": 1,
+   "probe": 2,
+   "orig": "Throne",
+   "lm_mean": 0.3888,
+   "lm_size": 512
+  },
+  "Gretsch_G5420T_Tripo": {
+   "lm": "Gretsch_G5420T_Tripo_lm.ktx2",
+   "channel": 0,
+   "probe": 1,
+   "orig": "Gretsch G5420T (Tripo)",
+   "lm_mean": 0.2579,
+   "lm_size": 1024
+  },
+  "Tagima_Jazz_Bass_Tripo": {
+   "lm": "Tagima_Jazz_Bass_Tripo_lm.ktx2",
+   "channel": 0,
+   "probe": 1,
+   "orig": "Tagima Jazz Bass (Tripo)",
+   "lm_mean": 0.2551,
+   "lm_size": 1024
+  },
+  "Gibson_Les_Paul_Goldtop_Tripo": {
+   "lm": "Gibson_Les_Paul_Goldtop_Tripo_lm.ktx2",
+   "channel": 0,
+   "probe": 0,
+   "orig": "Gibson Les Paul Goldtop (Tripo)",
+   "lm_mean": 0.282,
+   "lm_size": 1024
+  },
+  "Fender_Jaguar_Tripo": {
+   "lm": "Fender_Jaguar_Tripo_lm.ktx2",
+   "channel": 0,
+   "probe": 1,
+   "orig": "Fender Jaguar (Tripo)",
+   "lm_mean": 0.3499,
+   "lm_size": 1024
+  },
+  "Hofma_Acoustic_Tripo": {
+   "lm": "Hofma_Acoustic_Tripo_lm.ktx2",
+   "channel": 0,
+   "probe": 1,
+   "orig": "Hofma Acoustic (Tripo)",
+   "lm_mean": 0.3364,
+   "lm_size": 1024
+  },
+  "Stand": {
+   "lm": "Stand_lm.ktx2",
+   "channel": 0,
+   "probe": 0,
+   "orig": "Stand",
+   "lm_mean": 0,
+   "lm_size": 512
+  },
+  "Guitar_Rack": {
+   "lm": "Guitar_Rack_lm.ktx2",
+   "channel": 0,
+   "probe": 1,
+   "orig": "Guitar Rack",
+   "lm_mean": 0.3107,
+   "lm_size": 512
+  },
+  "Stand_001": {
+   "lm": "Stand_001_lm.ktx2",
+   "channel": 0,
+   "probe": 1,
+   "orig": "Stand.001",
+   "lm_mean": 0,
+   "lm_size": 512
+  },
+  "Bass_stack_Tripo": {
+   "lm": "Bass_stack_Tripo_lm.ktx2",
+   "channel": 0,
+   "probe": 2,
+   "orig": "Bass stack (Tripo)",
+   "lm_mean": 0.3538,
+   "lm_size": 1024
+  },
+  "Fender_Blues_Junior_Tripo": {
+   "lm": "Fender_Blues_Junior_Tripo_lm.ktx2",
+   "channel": 0,
+   "probe": 1,
+   "orig": "Fender Blues Junior (Tripo)",
+   "lm_mean": 0.3738,
+   "lm_size": 512
+  },
+  "Mic_stand_with_mic_Tripo": {
+   "lm": "Mic_stand_with_mic_Tripo_lm.ktx2",
+   "channel": 0,
+   "probe": 1,
+   "orig": "Mic stand with mic (Tripo)",
+   "lm_mean": 0,
+   "lm_size": 1024
+  },
+  "Desk": {
+   "lm": "Desk_lm.ktx2",
+   "channel": 0,
+   "probe": 0,
+   "orig": "Desk",
+   "lm_mean": 0,
+   "lm_size": 1024
+  },
+  "desktop_computer_3d_model": {
+   "lm": "desktop_computer_3d_model_lm.ktx2",
+   "channel": 1,
+   "probe": 0,
+   "orig": "desktop computer 3d model",
+   "lm_mean": 0,
+   "lm_size": 512
+  },
+  "Keyboard_Tripo": {
+   "lm": "Keyboard_Tripo_lm.ktx2",
+   "channel": 0,
+   "probe": 0,
+   "orig": "Keyboard (Tripo)",
+   "lm_mean": 0.497,
+   "lm_size": 256
+  },
+  "Mouse_Tripo": {
+   "lm": "Mouse_Tripo_lm.ktx2",
+   "channel": 0,
+   "probe": 0,
+   "orig": "Mouse (Tripo)",
+   "lm_mean": 0.4905,
+   "lm_size": 256
+  },
+  "Office_Chair_Tripo": {
+   "lm": "Office_Chair_Tripo_lm.ktx2",
+   "channel": 0,
+   "probe": 0,
+   "orig": "Office Chair (Tripo)",
+   "lm_mean": 0.2014,
+   "lm_size": 1024
+  },
+  "Monitors": {
+   "lm": "Monitors_lm.ktx2",
+   "channel": 1,
+   "probe": 0,
+   "orig": "Monitors",
+   "lm_mean": 0.3811,
+   "lm_size": 1024
+  },
+  "Table_lamp_on_Blues_Junior": {
+   "lm": "Table_lamp_on_Blues_Junior_lm.ktx2",
+   "channel": 1,
+   "probe": 1,
+   "orig": "Table lamp - on Blues Junior",
+   "lm_mean": 0.4803,
+   "lm_size": 512
+  },
+  "Table_lamp_on_bass_amp": {
+   "lm": "Table_lamp_on_bass_amp_lm.ktx2",
+   "channel": 1,
+   "probe": 2,
+   "orig": "Table lamp - on bass amp",
+   "lm_mean": 0.4591,
+   "lm_size": 256
+  },
+  "Pouf_01": {
+   "lm": "Pouf_01_lm.ktx2",
+   "channel": 1,
+   "probe": 2,
+   "orig": "Pouf 01",
+   "lm_mean": 0.2929,
+   "lm_size": 512
+  },
+  "Pouf_02": {
+   "lm": "Pouf_02_lm.ktx2",
+   "channel": 1,
+   "probe": 2,
+   "orig": "Pouf 02",
+   "lm_mean": 0.3492,
+   "lm_size": 512
+  },
+  "Plant_NE_001": {
+   "lm": "Plant_NE_001_lm.ktx2",
+   "channel": 0,
+   "probe": 0,
+   "orig": "Plant NE.001",
+   "lm_mean": 0.228,
+   "lm_size": 1024
+  },
+  "Plant_NW_areca_palm_Tripo": {
+   "lm": "Plant_NW_areca_palm_Tripo_lm.ktx2",
+   "channel": 1,
+   "probe": 0,
+   "orig": "Plant NW - areca palm (Tripo)",
+   "lm_mean": 0.1547,
+   "lm_size": 1024
+  },
+  "Plant_NW_areca_palm_Tripo_002": {
+   "lm": "Plant_NW_areca_palm_Tripo_002_lm.ktx2",
+   "channel": 1,
+   "probe": 2,
+   "orig": "Plant NW - areca palm (Tripo).002",
+   "lm_mean": 0.1205,
+   "lm_size": 1024
+  },
+  "Rug_main": {
+   "lm": "Rug_main_lm.ktx2",
+   "channel": 0,
+   "probe": 1,
+   "orig": "Rug - main",
+   "lm_mean": 0.6127,
+   "lm_size": 1024
+  },
+  "Rug_drums": {
+   "lm": "Rug_drums_lm.ktx2",
+   "channel": 0,
+   "probe": 2,
+   "orig": "Rug - drums",
+   "lm_mean": 0.4462,
+   "lm_size": 1024
+  },
+  "Rug_desk": {
+   "lm": "Rug_desk_lm.ktx2",
+   "channel": 0,
+   "probe": 0,
+   "orig": "Rug - desk",
+   "lm_mean": 0.3379,
+   "lm_size": 1024
+  },
+  "Bamboo_Diffuser_Tripo": {
+   "lm": "Bamboo_Diffuser_Tripo_lm.ktx2",
+   "channel": 1,
+   "probe": 2,
+   "orig": "Bamboo Diffuser (Tripo)",
+   "lm_mean": 0.2505,
+   "lm_size": 1024
+  }
+ }
+}
