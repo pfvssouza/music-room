@@ -30,6 +30,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RGBELoader } from "three/addons/loaders/RGBELoader.js";
 import { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
 import { mergeGeometries, deinterleaveGeometry } from "three/addons/utils/BufferGeometryUtils.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 
 const DIR = "room/";
 const LUT_URL = DIR + "view_lut.bin", LUT_N = 32, LUT_LO = -12.473931188, LUT_SPAN = 25.0;
@@ -125,7 +126,7 @@ const atlasTex = async (file) => {
 };
 const glbP = getBuf(DIR + "room.ktx2.glb");                  // downloads in parallel with the previews
 const previewP = Promise.all(manifest.atlas.previews.map(atlasTex));
-const gltf = await new GLTFLoader().setKTX2Loader(ktx2).parseAsync(await glbP, "");
+const gltf = await new GLTFLoader().setKTX2Loader(ktx2).setMeshoptDecoder(MeshoptDecoder).parseAsync(await glbP, "");
 gltf.scene.updateMatrixWorld(true);
 const pageTex = await previewP;
 hud.textContent = "building…";
@@ -155,6 +156,12 @@ for (const node of nodes) {
     const srcMat = o.material;
     const g = o.geometry.clone();
     deinterleaveGeometry(g);                       // glTF Transform writes interleaved buffers; merging needs plain ones
+    for (const [k, at] of Object.entries(g.attributes)) {   // meshopt-quantised (int) attributes -> float, so
+      if (at.array instanceof Float32Array) continue;        // world transforms and merging work on them
+      const f = new Float32Array(at.count * at.itemSize);
+      for (let i = 0; i < at.count; i++) for (let c = 0; c < at.itemSize; c++) f[i * at.itemSize + c] = at.getComponent(i, c);
+      g.setAttribute(k, new THREE.BufferAttribute(f, at.itemSize));
+    }
     g.applyMatrix4(o.matrixWorld);
     const lmInfo = info.lm && typeof info.lm === "object" ? info.lm : null;
     if (lmInfo) {
