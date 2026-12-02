@@ -76,7 +76,7 @@ const physParsNoIblDiffuse = physPars.replace(IBL_DIFFUSE, "");
 // reflections slide over surfaces and read as plastic. Intersect the reflection ray with the room's box and
 // look up the direction from the probe to that hit point instead (blended back to plain by roughness).
 const ROOM_BOX = { min: [0, 0, 0], max: [5.16, 2.44, 5.46] };     // three.js metres (Blender x, z, -y)
-const PROBE_POS = { "probe_desk.hdr": [2.6, 1.35, 0.45], "probe_room.hdr": [3.3, 1.45, 2.8], "probe_drums.hdr": [1.9, 1.45, 2.0] };
+const PROBE_POS = { "probe_desk.hdr": [2.6, 1.35, 0.45], "probe_room.hdr": [3.3, 1.45, 2.8], "probe_drums.hdr": [2.35, 1.75, 2.2] };
 const ENV_LINE = "reflectVec = inverseTransformDirection( reflectVec, viewMatrix );";
 const envPars = THREE.ShaderChunk.envmap_physical_pars_fragment;
 if (!envPars.includes(ENV_LINE)) console.warn("env reflect line not found");
@@ -95,6 +95,60 @@ const NOISE_GLSL = `
                 mix( mix( rvHash( i + vec3( 0., 0., 1. ) ), rvHash( i + vec3( 1., 0., 1. ) ), f.x ), mix( rvHash( i + vec3( 0., 1., 1. ) ), rvHash( i + vec3( 1., 1., 1. ) ), f.x ), f.y ), f.z );
   }
   float rvNoise( vec3 p ) { return 0.55 * rvNoise3( p * 3.0 ) + 0.3 * rvNoise3( p * 11.0 ) + 0.15 * rvNoise3( p * 37.0 ); }`;
+// Procedural noise from Blender (export_room.py 2-proc: Noise Texture settings as extras web_flake / web_bump),
+// redrawn here: Perlin fBm with Blender's structure (improved-Perlin gradients, 0.982 scale, fBm normalised to 0..1,
+// Color output = three offset channels taken as luminance). Same statistics as Cycles, not the same pattern.
+// Beyond about one noise cell per pixel it fades to its average (no shimmer).
+const PERLIN_GLSL = `
+  uint pHash( uvec3 k ) { uint h = k.x * 1664525u ^ k.y * 1013904223u ^ k.z * 2654435761u;
+    h ^= h >> 16; h *= 0x7feb352du; h ^= h >> 15; h *= 0x846ca68bu; h ^= h >> 16; return h; }
+  float pGrad( uint h, vec3 p ) { h &= 15u; float u = h < 8u ? p.x : p.y;
+    float v = h < 4u ? p.y : ( h == 12u || h == 14u ? p.x : p.z );
+    return ( ( h & 1u ) != 0u ? -u : u ) + ( ( h & 2u ) != 0u ? -v : v ); }
+  float pNoise( vec3 p ) { vec3 i = floor( p ), f = p - i; uvec3 c = uvec3( ivec3( i ) );
+    vec3 u = f * f * f * ( f * ( f * 6.0 - 15.0 ) + 10.0 );
+    float a = pGrad( pHash( c ), f ), b = pGrad( pHash( c + uvec3( 1, 0, 0 ) ), f - vec3( 1, 0, 0 ) );
+    float cc = pGrad( pHash( c + uvec3( 0, 1, 0 ) ), f - vec3( 0, 1, 0 ) ), d = pGrad( pHash( c + uvec3( 1, 1, 0 ) ), f - vec3( 1, 1, 0 ) );
+    float e = pGrad( pHash( c + uvec3( 0, 0, 1 ) ), f - vec3( 0, 0, 1 ) ), g = pGrad( pHash( c + uvec3( 1, 0, 1 ) ), f - vec3( 1, 0, 1 ) );
+    float hh = pGrad( pHash( c + uvec3( 0, 1, 1 ) ), f - vec3( 0, 1, 1 ) ), k = pGrad( pHash( c + uvec3( 1, 1, 1 ) ), f - vec3( 1, 1, 1 ) );
+    return 0.982 * mix( mix( mix( a, b, u.x ), mix( cc, d, u.x ), u.y ), mix( mix( e, g, u.x ), mix( hh, k, u.x ), u.y ), u.z ); }
+  float pFbm( vec3 p, vec4 prm ) {           // prm: detail, roughness, lacunarity, unused
+    float amp = 1.0, sum = 0.0, mx = 0.0, fs = 1.0;
+    for ( int o = 0; o <= 15; o++ ) { if ( float( o ) > prm.x ) break; sum += pNoise( p * fs ) * amp; mx += amp; amp *= prm.y; fs *= prm.z; }
+    float r = prm.x - floor( prm.x );
+    if ( r > 0.0 ) { float s2 = sum + pNoise( p * fs ) * amp; return mix( 0.5 * sum / mx + 0.5, 0.5 * s2 / ( mx + amp ) + 0.5, r ); }
+    return 0.5 * sum / mx + 0.5; }
+  float pVal( vec3 p, vec4 prm, float colorOut ) {
+    float x = pFbm( p, prm );
+    if ( colorOut < 0.5 ) return x;
+    return dot( vec3( x, pFbm( p + vec3( 31.4, 17.9, 7.3 ), prm ), pFbm( p + vec3( 5.1, 43.2, 23.8 ), prm ) ), vec3( 0.2126, 0.7152, 0.0722 ) ); }`;
+// JS twin of the GLSL noise, used only to find the flake average for the distance fade
+const pNoiseJS = (() => {
+  const H = (x, y, z) => { let h = (Math.imul(x, 1664525) ^ Math.imul(y, 1013904223) ^ Math.imul(z, 2654435761 | 0)) >>> 0;
+    h ^= h >>> 16; h = Math.imul(h, 0x7feb352d) >>> 0; h ^= h >>> 15; h = Math.imul(h, 0x846ca68b) >>> 0; h ^= h >>> 16; return h >>> 0; };
+  const G = (h, x, y, z) => { h &= 15; const u = h < 8 ? x : y, v = h < 4 ? y : (h === 12 || h === 14 ? x : z);
+    return ((h & 1) ? -u : u) + ((h & 2) ? -v : v); };
+  const L = (a, b, t) => a + (b - a) * t, F = (t) => t * t * t * (t * (t * 6 - 15) + 10);
+  const N = (px, py, pz) => { const ix = Math.floor(px), iy = Math.floor(py), iz = Math.floor(pz), fx = px - ix, fy = py - iy, fz = pz - iz;
+    const u = F(fx), v = F(fy), w = F(fz), g = (dx, dy, dz) => G(H(ix + dx, iy + dy, iz + dz), fx - dx, fy - dy, fz - dz);
+    return 0.982 * L(L(L(g(0,0,0), g(1,0,0), u), L(g(0,1,0), g(1,1,0), u), v), L(L(g(0,0,1), g(1,0,1), u), L(g(0,1,1), g(1,1,1), u), v), w); };
+  const fbm = (x, y, z, d, r, l) => { let amp = 1, sum = 0, mx = 0, fs = 1;
+    for (let o = 0; o <= 15 && o <= d; o++) { sum += N(x * fs, y * fs, z * fs) * amp; mx += amp; amp *= r; fs *= l; }
+    const rm = d - Math.floor(d);
+    if (rm > 0) { const s2 = sum + N(x * fs, y * fs, z * fs) * amp; return L(0.5 * sum / mx + 0.5, 0.5 * s2 / (mx + amp) + 0.5, rm); }
+    return 0.5 * sum / mx + 0.5; };
+  return (x, y, z, p, col) => { const a = fbm(x, y, z, p.detail, p.roughness, p.lacunarity);
+    return col ? 0.2126 * a + 0.7152 * fbm(x + 31.4, y + 17.9, z + 7.3, p.detail, p.roughness, p.lacunarity)
+                 + 0.0722 * fbm(x + 5.1, y + 43.2, z + 23.8, p.detail, p.roughness, p.lacunarity) : a; };
+})();
+const flakeMean = (fl) => {                         // average Mix factor over the noise (ramp output, grey)
+  let s = 0; const n = 4000;
+  for (let i = 0; i < n; i++) {
+    const v = pNoiseJS(Math.random() * 97, Math.random() * 97, Math.random() * 97, fl, fl.color);
+    const t = Math.min(1, Math.max(0, (v - fl.lo) / (fl.hi - fl.lo))); s += fl.v0 + (fl.v1 - fl.v0) * t;
+  }
+  return s / n;
+};
 // Material values (clear coat, roughness, opacity) come from the master via the GLB. Web-only shading extras are
 // Blender material custom properties, exported as glTF extras (userData): web_sheen = soft fabric rim strength;
 // web_curtain = light through the weave + thicker at grazing angles. MAT_TWEAKS: page-only overrides (none now).
@@ -247,6 +301,8 @@ function makeMat(srcMat, info, lmInfo, tw, probe) {
     if (mt.opacity !== undefined) m.opacity = mt.opacity;
     const sheen = mt.sheen ?? (srcMat.userData.web_sheen || 0);
     const curtain = !!(mt.curtain ?? srcMat.userData.web_curtain);
+    const flake = srcMat.userData.web_flake, bump = srcMat.userData.web_bump;
+    const flakeAvg = flake ? flakeMean(flake) : 0;
     const emissive = m.emissive && m.emissive.getHex() !== 0;
     // roughness variation on glossy opaque surfaces: [amplitude, offset]
     const rv = !m.transparent && !emissive && m.roughness < 0.6 ? (m.metalness > 0.5 ? [0.08, 0.02] : [0.14, 0.03]) : null;
@@ -277,6 +333,37 @@ function makeMat(srcMat, info, lmInfo, tw, probe) {
         shader.uniforms.roughVar = { value: new THREE.Vector2(...rv) };
         shader.fragmentShader = "uniform vec2 roughVar;\n" + shader.fragmentShader.replace("#include <roughnessmap_fragment>",
           "#include <roughnessmap_fragment>\n  roughnessFactor = clamp( roughnessFactor + ( rvNoise( vBoxWorldPos ) - 0.5 ) * roughVar.x + roughVar.y, 0.0, 1.0 );");
+      }
+      if (flake || bump) shader.fragmentShader = PERLIN_GLSL + "\n" + shader.fragmentShader;
+      if (flake) {
+        Object.assign(shader.uniforms, {
+          flPrm: { value: new THREE.Vector4(flake.detail, flake.roughness, flake.lacunarity, flake.color ? 1 : 0) },
+          flRamp: { value: new THREE.Vector4(flake.lo, flake.hi, flake.v0, flake.v1) },
+          flFreq: { value: flake.freq }, flAvg: { value: flakeAvg },
+          flA: { value: new THREE.Vector3(...flake.a) }, flB: { value: new THREE.Vector3(...flake.b) } });
+        shader.fragmentShader = "uniform vec4 flPrm, flRamp; uniform float flFreq, flAvg; uniform vec3 flA, flB;\n" +
+          shader.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
+          { vec3 fp = vBoxWorldPos * flFreq; float fw = length( fwidth( fp ) );    // base-octave cells per pixel
+            float fac = flAvg;
+            if ( fw < 1.5 ) {
+              float t = clamp( ( pVal( fp, flPrm, flPrm.w ) - flRamp.x ) / max( flRamp.y - flRamp.x, 1e-4 ), 0.0, 1.0 );
+              fac = mix( flRamp.z + ( flRamp.w - flRamp.z ) * t, flAvg, smoothstep( 0.5, 1.5, fw ) ); }
+            diffuseColor.rgb = mix( flA, flB, fac ); }`);
+      }
+      if (bump) {
+        Object.assign(shader.uniforms, {
+          bmPrm: { value: new THREE.Vector4(bump.detail, bump.roughness, bump.lacunarity, bump.color ? 1 : 0) },
+          bmFreq: { value: bump.freq }, bmK: { value: new THREE.Vector2(bump.strength, bump.distance) } });
+        shader.fragmentShader = "uniform vec4 bmPrm; uniform float bmFreq; uniform vec2 bmK;\n" +
+          shader.fragmentShader.replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
+          { vec3 bp = vBoxWorldPos * bmFreq; float fw = length( fwidth( bp ) ) * pow( bmPrm.z, bmPrm.x );
+            if ( fw < 1.5 ) {
+              float e = 0.02, h0 = pVal( bp, bmPrm, bmPrm.w );
+              vec3 g = vec3( pVal( bp + vec3( e, 0, 0 ), bmPrm, bmPrm.w ), pVal( bp + vec3( 0, e, 0 ), bmPrm, bmPrm.w ),
+                             pVal( bp + vec3( 0, 0, e ), bmPrm, bmPrm.w ) ) - h0;
+              vec3 gv = ( viewMatrix * vec4( g / e * bmFreq, 0.0 ) ).xyz;          // height gradient per metre, view space
+              vec3 nb = normalize( normal - bmK.y * ( gv - dot( gv, normal ) * normal ) );
+              normal = normalize( mix( normal, nb, bmK.x * ( 1.0 - smoothstep( 0.5, 1.5, fw ) ) ) ); } }`);
       }
       if (sheen) {
         shader.uniforms.sheenAmt = { value: sheen };
@@ -309,7 +396,7 @@ function makeMat(srcMat, info, lmInfo, tw, probe) {
            #include <lights_fragment_end>`);
       }
     };
-    m.customProgramCacheKey = () => (lm ? "lm" : "nolm") + (occ ? "so" : "") + (rv ? "rv" : "") + (sheen ? "sh" : "") + (curtain ? "cu" : "") + "box";
+    m.customProgramCacheKey = () => (lm ? "lm" : "nolm") + (occ ? "so" : "") + (rv ? "rv" : "") + (sheen ? "sh" : "") + (curtain ? "cu" : "") + (flake ? "fl" : "") + (bump ? "bm" : "") + "box";
     m.needsUpdate = true;
     return m;
 }

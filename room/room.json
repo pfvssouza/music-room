@@ -11,7 +11,7 @@
     "page": 9,
     "rect": [
      0,
-     0,
+     0.5,
      0.25,
      0.5
     ]
@@ -19,7 +19,7 @@
    "channel": 1,
    "probe": 1,
    "orig": "Floor - vinyl",
-   "lm_mean": 0.4697,
+   "lm_mean": 0.4623,
    "lm_size": 1024
   },
   "Wall_west": {
@@ -35,7 +35,7 @@
    "channel": 1,
    "probe": 2,
    "orig": "Wall - west",
-   "lm_mean": 0.3959,
+   "lm_mean": 0.1907,
    "lm_size": 1024
   },
   "Skirting_west": {
@@ -51,7 +51,7 @@
    "channel": 1,
    "probe": 2,
    "orig": "Skirting - west",
-   "lm_mean": 0.2925,
+   "lm_mean": 0.2438,
    "lm_size": 1024
   },
   "Panel_W_glass_side_backing": {
@@ -65,9 +65,9 @@
     ]
    },
    "channel": 1,
-   "probe": 2,
+   "probe": 0,
    "orig": "Panel W_glass_side - backing",
-   "lm_mean": 0.1531,
+   "lm_mean": 0.1395,
    "lm_size": 1024
   },
   "Panel_W_glass_side_slats": {
@@ -81,9 +81,9 @@
     ]
    },
    "channel": 1,
-   "probe": 2,
+   "probe": 0,
    "orig": "Panel W_glass_side - slats",
-   "lm_mean": 0.194,
+   "lm_mean": 0.2145,
    "lm_size": 1024
   },
   "Panel_W_glass_side_end_trims": {
@@ -97,9 +97,9 @@
     ]
    },
    "channel": 1,
-   "probe": 2,
+   "probe": 0,
    "orig": "Panel W_glass_side - end trims",
-   "lm_mean": 0.1732,
+   "lm_mean": 0.1682,
    "lm_size": 1024
   },
   "Panel_W_door_side_backing": {
@@ -115,7 +115,7 @@
    "channel": 1,
    "probe": 2,
    "orig": "Panel W_door_side - backing",
-   "lm_mean": 0.2778,
+   "lm_mean": 0.2487,
    "lm_size": 1024
   },
   "Panel_W_door_side_slats": {
@@ -131,7 +131,7 @@
    "channel": 1,
    "probe": 2,
    "orig": "Panel W_door_side - slats",
-   "lm_mean": 0.3732,
+   "lm_mean": 0.3393,
    "lm_size": 1024
   },
   "Panel_W_door_side_end_trims": {
@@ -147,7 +147,7 @@
    "channel": 1,
    "probe": 2,
    "orig": "Panel W_door_side - end trims",
-   "lm_mean": 0.3911,
+   "lm_mean": 0.3925,
    "lm_size": 1024
   },
   "Bass_trap_SW": {
@@ -163,7 +163,7 @@
    "channel": 1,
    "probe": 2,
    "orig": "Bass trap - SW",
-   "lm_mean": 0.4556,
+   "lm_mean": 0.4443,
    "lm_size": 1024
   },
   "Wall_east": {
@@ -179,7 +179,7 @@
    "channel": 1,
    "probe": 1,
    "orig": "Wall - east",
-   "lm_mean": 0.4351,
+   "lm_mean": 0.2396,
    "lm_size": 1024
   },
   "Skirting_east": {
@@ -195,7 +195,7 @@
    "channel": 1,
    "probe": 1,
    "orig": "Skirting - east",
-   "lm_mean": 0.3786,
+   "lm_mean": 0.3167,
    "lm_size": 1024
   },
   "Panel_E3_backing": {
@@ -211,7 +211,7 @@
    "channel": 1,
    "probe": 0,
    "orig": "Panel E3 - backing",
-   "lm_mean": 0.136,
+   "lm_mean": 0.1254,
    "lm_size": 1024
   },
   "Panel_E3_slats": {
@@ -227,7 +227,7 @@
    "channel": 1,
    "probe": 0,
    "orig": "Panel E3 - slats",
-   "lm_mean": 0.1994,
+   "lm_mean": 0.2246,
    "lm_size": 1024
   },
   "Panel_E3_end_trims": {
@@ -243,7 +243,7 @@
    "channel": 1,
    "probe": 0,
    "orig": "Panel E3 - end trims",
-   "lm_mean": 0.3071,
+   "lm_mean": 0.295,
    "lm_size": 1024
   },
   "Panel_E2_white_fabric": {
@@ -259,7 +259,7 @@
    "channel": 1,
    "probe": 1,
    "orig": "Panel E2 - white fabric",
-   "lm_mean": 0.4921,
+   "lm_mean": 0.4823,
    "lm_size": 1024
   },
   "Panel_E1_backing": {
@@ -275,7 +275,7 @@
    "channel": 1,
    "probe": 1,
    "orig": "Panel E1 - backing",
-   "lm_mean": 0.1664,
+   "lm_mean": 0.1571,
    "lm_size": 1024
   },
   "Panel_E1_slats": {
@@ -291,7 +291,7 @@
    "channel": 1,
    "probe": 1,
    "orig": "Panel E1 - slats",
-   "lm_mean": 0.223,
+   "lm_mean": 0.257,
    "lm_size": 1024
   },
   "Panel_E1_end_trims": {
@@ -307,7 +307,7 @@
    "channel": 1,
    "probe": 1,
    "orig": "Panel E1 - end trims",
-   "lm_mean": 0.3245,
+   "lm_mean": 0.3147,
    "lm_size": 1024
   },
   "Bass_trap_SE": {
@@ -323,7 +323,7 @@
    "channel": 1,
    "probe": 1,
    "orig": "Bass trap - SE",
-   "lm_mean": 0.216,
+   "lm_mean": 0.1924,
    "lm_size": 1024
   },
   "Wall_south": {
@@ -339,14 +339,14 @@
    "channel": 1,
    "probe": 1,
    "orig": "Wall - south",
-   "lm_mean": 0.4776,
+   "lm_mean": 0.1838,
    "lm_size": 1024
   },
   "Door_PA_01_leaf": {
    "lm": {
     "page": 6,
     "rect": [
-     0,
+     0.5,
      0.5,
      0.25,
      0.5
@@ -355,7 +355,7 @@
    "channel": 1,
    "probe": 1,
    "orig": "Door PA-01 - leaf",
-   "lm_mean": 0.3913,
+   "lm_mean": 0.3011,
    "lm_size": 1024
   },
   "Door_PA_01_frame": {
@@ -371,15 +371,15 @@
    "channel": 1,
    "probe": 1,
    "orig": "Door PA-01 - frame",
-   "lm_mean": 0.3193,
+   "lm_mean": 0.2443,
    "lm_size": 1024
   },
   "Door_PA_01_lever": {
    "lm": {
     "page": 9,
     "rect": [
-     0.125,
-     0.5,
+     0.625,
+     0,
      0.0625,
      0.125
     ]
@@ -403,7 +403,7 @@
    "channel": 1,
    "probe": 1,
    "orig": "Wardrobe - carcass",
-   "lm_mean": 0.3786,
+   "lm_mean": 0.2691,
    "lm_size": 1024
   },
   "Wardrobe_door_1": {
@@ -419,7 +419,7 @@
    "channel": 1,
    "probe": 2,
    "orig": "Wardrobe - door 1",
-   "lm_mean": 0.4312,
+   "lm_mean": 0.4236,
    "lm_size": 1024
   },
   "Wardrobe_door_2": {
@@ -435,7 +435,7 @@
    "channel": 1,
    "probe": 1,
    "orig": "Wardrobe - door 2",
-   "lm_mean": 0.4702,
+   "lm_mean": 0.4655,
    "lm_size": 1024
   },
   "Wardrobe_door_3": {
@@ -451,7 +451,7 @@
    "channel": 1,
    "probe": 1,
    "orig": "Wardrobe - door 3",
-   "lm_mean": 0.4643,
+   "lm_mean": 0.4608,
    "lm_size": 1024
   },
   "Wardrobe_door_4": {
@@ -467,7 +467,7 @@
    "channel": 1,
    "probe": 1,
    "orig": "Wardrobe - door 4",
-   "lm_mean": 0.4426,
+   "lm_mean": 0.4392,
    "lm_size": 1024
   },
   "Open_shelf_niche": {
@@ -483,7 +483,7 @@
    "channel": 1,
    "probe": 1,
    "orig": "Open shelf niche",
-   "lm_mean": 0.217,
+   "lm_mean": 0.2011,
    "lm_size": 1024
   },
   "Wall_north_head_over_glass": {
@@ -499,15 +499,15 @@
    "channel": 1,
    "probe": 0,
    "orig": "Wall - north head over glass",
-   "lm_mean": 0.3443,
+   "lm_mean": 0.1607,
    "lm_size": 1024
   },
   "Window_VA_01_frames": {
    "lm": {
-    "page": 8,
+    "page": 9,
     "rect": [
-     0.75,
-     0,
+     0.25,
+     0.5,
      0.25,
      0.5
     ]
@@ -515,7 +515,7 @@
    "channel": 1,
    "probe": 0,
    "orig": "Window VA-01 - frames",
-   "lm_mean": 0.2423,
+   "lm_mean": 0.1795,
    "lm_size": 1024
   },
   "Window_VA_01_glass_inner": {
@@ -543,7 +543,7 @@
    "channel": 1,
    "probe": 0,
    "orig": "Blind 1 - roman, dark wood",
-   "lm_mean": 0.2582,
+   "lm_mean": 0.2477,
    "lm_size": 1024
   },
   "Blind_2_roman_dark_wood": {
@@ -559,20 +559,40 @@
    "channel": 1,
    "probe": 0,
    "orig": "Blind 2 - roman, dark wood",
-   "lm_mean": 0.2869,
+   "lm_mean": 0.2752,
    "lm_size": 1024
   },
   "Sheer_curtain_west": {
-   "lm": null,
+   "lm": {
+    "page": 6,
+    "rect": [
+     0.75,
+     0.5,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 0,
    "probe": 0,
-   "orig": "Sheer curtain - west"
+   "orig": "Sheer curtain - west",
+   "lm_mean": 0.2027,
+   "lm_size": 1024
   },
   "Sheer_curtain_east": {
-   "lm": null,
+   "lm": {
+    "page": 6,
+    "rect": [
+     0.5,
+     0,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 0,
    "probe": 0,
-   "orig": "Sheer curtain - east"
+   "orig": "Sheer curtain - east",
+   "lm_mean": 0.2876,
+   "lm_size": 1024
   },
   "Ceiling_gypsum": {
    "lm": {
@@ -585,9 +605,9 @@
     ]
    },
    "channel": 1,
-   "probe": 1,
+   "probe": 2,
    "orig": "Ceiling - gypsum",
-   "lm_mean": 0.425,
+   "lm_mean": 0.2735,
    "lm_size": 1024
   },
   "Soffit_L_fabric": {
@@ -601,9 +621,9 @@
     ]
    },
    "channel": 1,
-   "probe": 1,
+   "probe": 2,
    "orig": "Soffit - L (fabric)",
-   "lm_mean": 0.2919,
+   "lm_mean": 0.2875,
    "lm_size": 1024
   },
   "Soffit_wood_trim": {
@@ -617,9 +637,9 @@
     ]
    },
    "channel": 1,
-   "probe": 1,
+   "probe": 2,
    "orig": "Soffit - wood trim",
-   "lm_mean": 0.3177,
+   "lm_mean": 0.316,
    "lm_size": 1024
   },
   "Ceiling_window_strip": {
@@ -635,14 +655,14 @@
    "channel": 1,
    "probe": 0,
    "orig": "Ceiling - window strip",
-   "lm_mean": 0.2258,
+   "lm_mean": 0.2136,
    "lm_size": 1024
   },
   "LED_strip_window_head": {
    "lm": {
     "page": 7,
     "rect": [
-     0.25,
+     0.75,
      0,
      0.25,
      0.5
@@ -667,7 +687,7 @@
    "channel": 1,
    "probe": 0,
    "orig": "Cloud M3 - backing",
-   "lm_mean": 0.1189,
+   "lm_mean": 0.1245,
    "lm_size": 1024
   },
   "Cloud_M3_slats": {
@@ -683,7 +703,7 @@
    "channel": 1,
    "probe": 0,
    "orig": "Cloud M3 - slats",
-   "lm_mean": 0.189,
+   "lm_mean": 0.2189,
    "lm_size": 1024
   },
   "Cloud_M3_frame": {
@@ -699,7 +719,7 @@
    "channel": 1,
    "probe": 0,
    "orig": "Cloud M3 - frame",
-   "lm_mean": 0.285,
+   "lm_mean": 0.2814,
    "lm_size": 1024
   },
   "Cloud_M2_white_fabric": {
@@ -715,7 +735,7 @@
    "channel": 1,
    "probe": 1,
    "orig": "Cloud M2 - white fabric",
-   "lm_mean": 0.3545,
+   "lm_mean": 0.3457,
    "lm_size": 1024
   },
   "Cloud_M2_wood_edge": {
@@ -731,7 +751,7 @@
    "channel": 1,
    "probe": 1,
    "orig": "Cloud M2 - wood edge",
-   "lm_mean": 0.2704,
+   "lm_mean": 0.2566,
    "lm_size": 1024
   },
   "Cloud_M1_backing": {
@@ -747,7 +767,7 @@
    "channel": 1,
    "probe": 1,
    "orig": "Cloud M1 - backing",
-   "lm_mean": 0.1265,
+   "lm_mean": 0.1441,
    "lm_size": 1024
   },
   "Cloud_M1_slats": {
@@ -763,7 +783,7 @@
    "channel": 1,
    "probe": 1,
    "orig": "Cloud M1 - slats",
-   "lm_mean": 0.1963,
+   "lm_mean": 0.1942,
    "lm_size": 1024
   },
   "Cloud_M1_frame": {
@@ -779,14 +799,14 @@
    "channel": 1,
    "probe": 1,
    "orig": "Cloud M1 - frame",
-   "lm_mean": 0.2466,
+   "lm_mean": 0.2415,
    "lm_size": 1024
   },
   "Downlights_lenses": {
    "lm": {
-    "page": 6,
+    "page": 7,
     "rect": [
-     0.75,
+     0.25,
      0,
      0.25,
      0.5
@@ -802,7 +822,7 @@
    "lm": {
     "page": 6,
     "rect": [
-     0.25,
+     0.75,
      0,
      0.25,
      0.5
@@ -811,62 +831,14 @@
    "channel": 1,
    "probe": 2,
    "orig": "Downlights - trims",
-   "lm_mean": 0.3689,
+   "lm_mean": 0.3639,
    "lm_size": 1024
   },
   "Garden_grass": {
    "lm": {
     "page": 9,
     "rect": [
-     0.375,
-     0,
-     0.125,
-     0.25
-    ]
-   },
-   "channel": 1,
-   "probe": 0,
-   "orig": "Garden - grass",
-   "lm_mean": 0.3799,
-   "lm_size": 512
-  },
-  "House_front_wall_stone": {
-   "lm": {
-    "page": 9,
-    "rect": [
-     0.25,
-     0.25,
-     0.125,
-     0.25
-    ]
-   },
-   "channel": 1,
-   "probe": 0,
-   "orig": "House front wall - stone",
-   "lm_mean": 0.4401,
-   "lm_size": 512
-  },
-  "Garden_side_wall_west": {
-   "lm": {
-    "page": 9,
-    "rect": [
-     0.375,
-     0.75,
-     0.125,
-     0.25
-    ]
-   },
-   "channel": 1,
-   "probe": 0,
-   "orig": "Garden side wall - west",
-   "lm_mean": 0.3823,
-   "lm_size": 512
-  },
-  "Garden_side_wall_east": {
-   "lm": {
-    "page": 9,
-    "rect": [
-     0.25,
+     0.875,
      0.5,
      0.125,
      0.25
@@ -874,8 +846,56 @@
    },
    "channel": 1,
    "probe": 0,
+   "orig": "Garden - grass",
+   "lm_mean": 0.1138,
+   "lm_size": 512
+  },
+  "House_front_wall_stone": {
+   "lm": {
+    "page": 9,
+    "rect": [
+     0.75,
+     0.75,
+     0.125,
+     0.25
+    ]
+   },
+   "channel": 1,
+   "probe": 0,
+   "orig": "House front wall - stone",
+   "lm_mean": 0.0624,
+   "lm_size": 512
+  },
+  "Garden_side_wall_west": {
+   "lm": {
+    "page": 9,
+    "rect": [
+     0.375,
+     0.25,
+     0.125,
+     0.25
+    ]
+   },
+   "channel": 1,
+   "probe": 0,
+   "orig": "Garden side wall - west",
+   "lm_mean": 0.0352,
+   "lm_size": 512
+  },
+  "Garden_side_wall_east": {
+   "lm": {
+    "page": 9,
+    "rect": [
+     0.25,
+     0,
+     0.125,
+     0.25
+    ]
+   },
+   "channel": 1,
+   "probe": 0,
    "orig": "Garden side wall - east",
-   "lm_mean": 0.3854,
+   "lm_mean": 0.0373,
    "lm_size": 512
   },
   "Kick_Drum": {
@@ -891,7 +911,7 @@
    "channel": 1,
    "probe": 2,
    "orig": "Kick Drum",
-   "lm_mean": 0.2604,
+   "lm_mean": 0.2596,
    "lm_size": 512
   },
   "Snare": {
@@ -907,7 +927,7 @@
    "channel": 1,
    "probe": 2,
    "orig": "Snare",
-   "lm_mean": 0.2999,
+   "lm_mean": 0.2989,
    "lm_size": 512
   },
   "Floor_Tom_14": {
@@ -923,7 +943,7 @@
    "channel": 1,
    "probe": 2,
    "orig": "Floor Tom 14",
-   "lm_mean": 0.2998,
+   "lm_mean": 0.2796,
    "lm_size": 512
   },
   "Rack_Tom_10": {
@@ -939,7 +959,7 @@
    "channel": 1,
    "probe": 2,
    "orig": "Rack Tom 10",
-   "lm_mean": 0.2387,
+   "lm_mean": 0.1868,
    "lm_size": 512
   },
   "Rack_Tom_12": {
@@ -955,7 +975,7 @@
    "channel": 1,
    "probe": 2,
    "orig": "Rack Tom 12",
-   "lm_mean": 0.2506,
+   "lm_mean": 0.238,
    "lm_size": 512
   },
   "Floor_Tom_16": {
@@ -971,7 +991,7 @@
    "channel": 1,
    "probe": 2,
    "orig": "Floor Tom 16",
-   "lm_mean": 0.3572,
+   "lm_mean": 0.2908,
    "lm_size": 512
   },
   "Hihat_Top": {
@@ -979,7 +999,7 @@
     "page": 6,
     "rect": [
      0.25,
-     0.75,
+     0.25,
      0.125,
      0.25
     ]
@@ -995,7 +1015,7 @@
     "page": 6,
     "rect": [
      0.375,
-     0.75,
+     0.25,
      0.125,
      0.25
     ]
@@ -1011,7 +1031,7 @@
     "page": 6,
     "rect": [
      0.25,
-     0.5,
+     0,
      0.125,
      0.25
     ]
@@ -1027,7 +1047,7 @@
     "page": 6,
     "rect": [
      0,
-     0,
+     0.5,
      0.25,
      0.5
     ]
@@ -1043,7 +1063,7 @@
     "page": 6,
     "rect": [
      0.375,
-     0.5,
+     0,
      0.125,
      0.25
     ]
@@ -1067,7 +1087,7 @@
    "channel": 0,
    "probe": 2,
    "orig": "Snare Stand",
-   "lm_mean": 0.2256,
+   "lm_mean": 0.2226,
    "lm_size": 512
   },
   "cymbal_stand_3d_model": {
@@ -1083,7 +1103,7 @@
    "channel": 0,
    "probe": 2,
    "orig": "cymbal stand 3d model",
-   "lm_mean": 0.2303,
+   "lm_mean": 0.2072,
    "lm_size": 1024
   },
   "cymbal_stand_3d_model_001": {
@@ -1099,7 +1119,7 @@
    "channel": 0,
    "probe": 2,
    "orig": "cymbal stand 3d model.001",
-   "lm_mean": 0.2459,
+   "lm_mean": 0.2373,
    "lm_size": 1024
   },
   "cymbal_stand_3d_model_002": {
@@ -1115,7 +1135,7 @@
    "channel": 0,
    "probe": 2,
    "orig": "cymbal stand 3d model.002",
-   "lm_mean": 0.2583,
+   "lm_mean": 0.2395,
    "lm_size": 1024
   },
   "Hihat_Stand": {
@@ -1131,15 +1151,15 @@
    "channel": 0,
    "probe": 2,
    "orig": "Hihat Stand",
-   "lm_mean": 0.2761,
+   "lm_mean": 0.2805,
    "lm_size": 1024
   },
   "Throne": {
    "lm": {
     "page": 9,
     "rect": [
-     0.375,
-     0.25,
+     0.875,
+     0.75,
      0.125,
      0.25
     ]
@@ -1147,14 +1167,14 @@
    "channel": 1,
    "probe": 2,
    "orig": "Throne",
-   "lm_mean": 0.386,
+   "lm_mean": 0.3854,
    "lm_size": 512
   },
   "Gretsch_G5420T_Tripo": {
    "lm": {
     "page": 7,
     "rect": [
-     0,
+     0.5,
      0,
      0.25,
      0.5
@@ -1163,14 +1183,14 @@
    "channel": 0,
    "probe": 1,
    "orig": "Gretsch G5420T (Tripo)",
-   "lm_mean": 0.2568,
+   "lm_mean": 0.2751,
    "lm_size": 1024
   },
   "Tagima_Jazz_Bass_Tripo": {
    "lm": {
-    "page": 6,
+    "page": 7,
     "rect": [
-     0.5,
+     0,
      0,
      0.25,
      0.5
@@ -1179,14 +1199,14 @@
    "channel": 0,
    "probe": 1,
    "orig": "Tagima Jazz Bass (Tripo)",
-   "lm_mean": 0.254,
+   "lm_mean": 0.2703,
    "lm_size": 1024
   },
   "Gibson_Les_Paul_Goldtop_Tripo": {
    "lm": {
-    "page": 7,
+    "page": 8,
     "rect": [
-     0.5,
+     0,
      0,
      0.25,
      0.5
@@ -1195,14 +1215,14 @@
    "channel": 0,
    "probe": 0,
    "orig": "Gibson Les Paul Goldtop (Tripo)",
-   "lm_mean": 0.2817,
+   "lm_mean": 0.2779,
    "lm_size": 1024
   },
   "Fender_Jaguar_Tripo": {
    "lm": {
     "page": 7,
     "rect": [
-     0,
+     0.5,
      0.5,
      0.25,
      0.5
@@ -1211,14 +1231,14 @@
    "channel": 0,
    "probe": 1,
    "orig": "Fender Jaguar (Tripo)",
-   "lm_mean": 0.3487,
+   "lm_mean": 0.3485,
    "lm_size": 1024
   },
   "Hofma_Acoustic_Tripo": {
    "lm": {
     "page": 7,
     "rect": [
-     0.25,
+     0.75,
      0.5,
      0.25,
      0.5
@@ -1227,15 +1247,15 @@
    "channel": 0,
    "probe": 1,
    "orig": "Hofma Acoustic (Tripo)",
-   "lm_mean": 0.3352,
+   "lm_mean": 0.3331,
    "lm_size": 1024
   },
   "Stand": {
    "lm": {
     "page": 9,
     "rect": [
-     0,
      0.5,
+     0,
      0.125,
      0.25
     ]
@@ -1250,8 +1270,8 @@
    "lm": {
     "page": 9,
     "rect": [
-     0.25,
-     0,
+     0.75,
+     0.5,
      0.125,
      0.25
     ]
@@ -1259,15 +1279,15 @@
    "channel": 0,
    "probe": 1,
    "orig": "Guitar Rack",
-   "lm_mean": 0.3099,
+   "lm_mean": 0.3091,
    "lm_size": 512
   },
   "Stand_001": {
    "lm": {
     "page": 9,
     "rect": [
-     0.125,
-     0.75,
+     0.625,
+     0.25,
      0.125,
      0.25
     ]
@@ -1280,9 +1300,9 @@
   },
   "Bass_stack_Tripo": {
    "lm": {
-    "page": 6,
+    "page": 7,
     "rect": [
-     0.75,
+     0.25,
      0.5,
      0.25,
      0.5
@@ -1291,7 +1311,7 @@
    "channel": 0,
    "probe": 2,
    "orig": "Bass stack (Tripo)",
-   "lm_mean": 0.3533,
+   "lm_mean": 0.3505,
    "lm_size": 1024
   },
   "Fender_Blues_Junior_Tripo": {
@@ -1299,7 +1319,7 @@
     "page": 9,
     "rect": [
      0.625,
-     0.25,
+     0.75,
      0.125,
      0.25
     ]
@@ -1307,14 +1327,14 @@
    "channel": 0,
    "probe": 1,
    "orig": "Fender Blues Junior (Tripo)",
-   "lm_mean": 0.3736,
+   "lm_mean": 0.3699,
    "lm_size": 512
   },
   "Mic_stand_with_mic_Tripo": {
    "lm": {
-    "page": 7,
+    "page": 8,
     "rect": [
-     0.75,
+     0.25,
      0,
      0.25,
      0.5
@@ -1328,9 +1348,9 @@
   },
   "Desk": {
    "lm": {
-    "page": 6,
+    "page": 7,
     "rect": [
-     0.5,
+     0,
      0.5,
      0.25,
      0.5
@@ -1347,7 +1367,7 @@
     "page": 9,
     "rect": [
      0.5,
-     0,
+     0.5,
      0.125,
      0.25
     ]
@@ -1362,8 +1382,8 @@
    "lm": {
     "page": 9,
     "rect": [
-     0.125,
      0.625,
+     0.125,
      0.0625,
      0.125
     ]
@@ -1371,15 +1391,15 @@
    "channel": 0,
    "probe": 0,
    "orig": "Keyboard (Tripo)",
-   "lm_mean": 0.497,
+   "lm_mean": 0.4964,
    "lm_size": 256
   },
   "Mouse_Tripo": {
    "lm": {
     "page": 9,
     "rect": [
-     0.1875,
-     0.5,
+     0.6875,
+     0,
      0.0625,
      0.125
     ]
@@ -1387,14 +1407,14 @@
    "channel": 0,
    "probe": 0,
    "orig": "Mouse (Tripo)",
-   "lm_mean": 0.491,
+   "lm_mean": 0.4895,
    "lm_size": 256
   },
   "Office_Chair_Tripo": {
    "lm": {
-    "page": 7,
+    "page": 8,
     "rect": [
-     0.75,
+     0.25,
      0.5,
      0.25,
      0.5
@@ -1403,15 +1423,15 @@
    "channel": 0,
    "probe": 0,
    "orig": "Office Chair (Tripo)",
-   "lm_mean": 0.2015,
+   "lm_mean": 0.194,
    "lm_size": 1024
   },
   "Monitors": {
    "lm": {
-    "page": 8,
+    "page": 9,
     "rect": [
-     0.5,
-     0.5,
+     0,
+     0,
      0.25,
      0.5
     ]
@@ -1419,15 +1439,15 @@
    "channel": 1,
    "probe": 0,
    "orig": "Monitors",
-   "lm_mean": 0.3818,
+   "lm_mean": 0.3803,
    "lm_size": 1024
   },
   "Table_lamp_on_Blues_Junior": {
    "lm": {
     "page": 9,
     "rect": [
-     0,
-     0.75,
+     0.5,
+     0.25,
      0.125,
      0.25
     ]
@@ -1435,15 +1455,15 @@
    "channel": 1,
    "probe": 1,
    "orig": "Table lamp - on Blues Junior",
-   "lm_mean": 0.4796,
+   "lm_mean": 0.4662,
    "lm_size": 512
   },
   "Table_lamp_on_bass_amp": {
    "lm": {
     "page": 9,
     "rect": [
-     0.1875,
-     0.625,
+     0.6875,
+     0.125,
      0.0625,
      0.125
     ]
@@ -1451,7 +1471,7 @@
    "channel": 1,
    "probe": 2,
    "orig": "Table lamp - on bass amp",
-   "lm_mean": 0.4596,
+   "lm_mean": 0.4491,
    "lm_size": 256
   },
   "Pouf_01": {
@@ -1459,7 +1479,7 @@
     "page": 9,
     "rect": [
      0.25,
-     0.75,
+     0.25,
      0.125,
      0.25
     ]
@@ -1467,7 +1487,7 @@
    "channel": 1,
    "probe": 2,
    "orig": "Pouf 01",
-   "lm_mean": 0.2911,
+   "lm_mean": 0.2806,
    "lm_size": 512
   },
   "Pouf_02": {
@@ -1475,7 +1495,7 @@
     "page": 9,
     "rect": [
      0.375,
-     0.5,
+     0,
      0.125,
      0.25
     ]
@@ -1483,31 +1503,31 @@
    "channel": 1,
    "probe": 2,
    "orig": "Pouf 02",
-   "lm_mean": 0.3479,
+   "lm_mean": 0.3396,
    "lm_size": 512
   },
   "Plant_NE_001": {
    "lm": {
-    "page": 8,
+    "page": 6,
     "rect": [
      0,
-     0.5,
+     0,
      0.25,
      0.5
     ]
    },
-   "channel": 0,
+   "channel": 1,
    "probe": 0,
    "orig": "Plant NE.001",
-   "lm_mean": 0.2292,
+   "lm_mean": 0.2417,
    "lm_size": 1024
   },
   "Plant_NW_areca_palm_Tripo": {
    "lm": {
     "page": 8,
     "rect": [
-     0.25,
      0.5,
+     0,
      0.25,
      0.5
     ]
@@ -1515,26 +1535,58 @@
    "channel": 1,
    "probe": 0,
    "orig": "Plant NW - areca palm (Tripo)",
-   "lm_mean": 0.2051,
+   "lm_mean": 0.2268,
    "lm_size": 1024
   },
   "Plant_NW_areca_palm_Tripo_002": {
    "lm": {
-    "page": 8,
+    "page": 6,
     "rect": [
-     0,
-     0,
+     0.25,
+     0.5,
      0.25,
      0.5
     ]
    },
    "channel": 1,
-   "probe": 2,
+   "probe": 0,
    "orig": "Plant NW - areca palm (Tripo).002",
-   "lm_mean": 0.1757,
+   "lm_mean": 0.1705,
    "lm_size": 1024
   },
   "Rug_main": {
+   "lm": {
+    "page": 8,
+    "rect": [
+     0.75,
+     0,
+     0.25,
+     0.5
+    ]
+   },
+   "channel": 0,
+   "probe": 1,
+   "orig": "Rug - main",
+   "lm_mean": 0.6083,
+   "lm_size": 1024
+  },
+  "Rug_drums": {
+   "lm": {
+    "page": 8,
+    "rect": [
+     0.5,
+     0.5,
+     0.25,
+     0.5
+    ]
+   },
+   "channel": 0,
+   "probe": 2,
+   "orig": "Rug - drums",
+   "lm_mean": 0.4452,
+   "lm_size": 1024
+  },
+  "Rug_desk": {
    "lm": {
     "page": 8,
     "rect": [
@@ -1545,48 +1597,16 @@
     ]
    },
    "channel": 0,
-   "probe": 1,
-   "orig": "Rug - main",
-   "lm_mean": 0.6125,
-   "lm_size": 1024
-  },
-  "Rug_drums": {
-   "lm": {
-    "page": 8,
-    "rect": [
-     0.5,
-     0,
-     0.25,
-     0.5
-    ]
-   },
-   "channel": 0,
-   "probe": 2,
-   "orig": "Rug - drums",
-   "lm_mean": 0.4479,
-   "lm_size": 1024
-  },
-  "Rug_desk": {
-   "lm": {
-    "page": 8,
-    "rect": [
-     0.25,
-     0,
-     0.25,
-     0.5
-    ]
-   },
-   "channel": 0,
    "probe": 0,
    "orig": "Rug - desk",
-   "lm_mean": 0.3388,
+   "lm_mean": 0.3266,
    "lm_size": 1024
   },
   "Bamboo_Diffuser_Tripo": {
    "lm": {
-    "page": 7,
+    "page": 8,
     "rect": [
-     0.5,
+     0,
      0.5,
      0.25,
      0.5
@@ -1595,7 +1615,7 @@
    "channel": 1,
    "probe": 2,
    "orig": "Bamboo Diffuser (Tripo)",
-   "lm_mean": 0.251,
+   "lm_mean": 0.2474,
    "lm_size": 1024
   }
  },
