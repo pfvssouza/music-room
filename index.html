@@ -176,6 +176,14 @@ const TWEAKS = { "Floor_Tom_14|Dark Chrome": { color: 0.15 }, "Floor_Tom_16|Dark
 // (one draw call). Mirrored meshes (negative scale) and transparent ones stay separate.
 const nodes = [];
 gltf.scene.traverse((o) => { if (manifest.objects[o.name]) nodes.push(o); });
+// Built-in volumes the camera must stay out of, like walls (wardrobe, niche, bass traps): world boxes.
+const SOLID = /^(Wardrobe_|Open_shelf_niche|Bass_trap_)/;
+const solidBoxes = new Map();
+for (const node of nodes) {
+  if (!SOLID.test(node.name)) continue;
+  const k = node.name.startsWith("Wardrobe_") ? "Wardrobe" : node.name, b = new THREE.Box3().setFromObject(node);
+  if (solidBoxes.has(k)) solidBoxes.get(k).union(b); else solidBoxes.set(k, b);
+}
 const groups = new Map();                          // key -> { mat, geos: [] }
 const single = [];                                 // [geometry, material] not merged
 const pageMats = manifest.atlas.pages.map(() => []);
@@ -337,14 +345,24 @@ const lastCam = new THREE.Vector3(), lastTgt = new THREE.Vector3();
 function confineCamera() {
   if (camera.position.equals(lastCam) && controls.target.equals(lastTgt)) return;   // only when it moved
   controls.target.clamp(TARGET_BOX.min, TARGET_BOX.max);
+  for (const b of solidBoxes.values()) {           // target inside a built-in: out through the nearest side
+    const t = controls.target;
+    if (!b.containsPoint(t)) continue;
+    const d = [t.x - b.min.x, b.max.x - t.x, t.z - b.min.z, b.max.z - t.z], i = d.indexOf(Math.min(...d)), m = 0.15;
+    if (i === 0) t.x = b.min.x - m; else if (i === 1) t.x = b.max.x + m; else if (i === 2) t.z = b.min.z - m; else t.z = b.max.z + m;
+  }
   camDir.subVectors(camera.position, controls.target);
   const dist = camDir.length(); camDir.divideScalar(dist || 1);
   camRay.set(controls.target, camDir);
-  const maxD = camRay.intersectBox(CAM_BOX, camHit) ? camHit.distanceTo(controls.target) : dist;
+  let maxD = camRay.intersectBox(CAM_BOX, camHit) ? camHit.distanceTo(controls.target) : dist;
+  for (const b of solidBoxes.values()) {           // built-ins act like walls (target pushed out first)
+    if (b.containsPoint(controls.target)) continue;
+    if (camRay.intersectBox(b, camHit)) maxD = Math.min(maxD, camHit.distanceTo(controls.target) - 0.1);
+  }
   if (dist > maxD) camera.position.copy(controls.target).addScaledVector(camDir, Math.max(maxD, 0.05));
   lastCam.copy(camera.position); lastTgt.copy(controls.target);
 }
-window.roomTest.confineCamera = confineCamera;
+window.roomTest.confineCamera = confineCamera; window.roomTest.solidBoxes = solidBoxes;
 let frames = 0, last = performance.now();
 function tick(now) {
   controls.update();
