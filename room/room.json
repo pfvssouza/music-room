@@ -7,7 +7,15 @@
  ],
  "objects": {
   "Floor_vinyl": {
-   "lm": "Floor_vinyl_lm.ktx2",
+   "lm": {
+    "page": 9,
+    "rect": [
+     0,
+     0,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 0,
    "probe": 1,
    "orig": "Floor - vinyl",
@@ -15,7 +23,15 @@
    "lm_size": 1024
   },
   "Wall_west": {
-   "lm": "Wall_west_lm.ktx2",
+   "lm": {
+    "page": 4,
+    "rect": [
+     0.25,
+     0.5,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 1,
    "probe": 2,
    "orig": "Wall - west",
@@ -23,7 +39,15 @@
    "lm_size": 1024
   },
   "Skirting_west": {
-   "lm": "Skirting_west_lm.ktx2",
+   "lm": {
+    "page": 2,
+    "rect": [
+     0,
+     0,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 1,
    "probe": 2,
    "orig": "Skirting - west",
@@ -31,7 +55,15 @@
    "lm_size": 1024
   },
   "Panel_W_glass_side_backing": {
-   "lm": "Panel_W_glass_side_backing_lm.ktx2",
+   "lm": {
+    "page": 4,
+    "rect": [
+     0.75,
+     0,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 1,
    "probe": 2,
    "orig": "Panel W_glass_side - backing",
@@ -39,7 +71,15 @@
    "lm_size": 1024
   },
   "Panel_W_glass_side_slats": {
-   "lm": "Panel_W_glass_side_slats_lm.ktx2",
+   "lm": {
+    "page": 1,
+    "rect": [
+     0.5,
+     0.5,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 1,
    "probe": 2,
    "orig": "Panel W_glass_side - slats",
@@ -47,7 +87,15 @@
    "lm_size": 1024
   },
   "Panel_W_glass_side_end_trims": {
-   "lm": "Panel_W_glass_side_end_trims_lm.ktx2",
+   "lm": {
+    "page": 1,
+    "rect": [
+     0.75,
+     0.5,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 1,
    "probe": 2,
    "orig": "Panel W_glass_side - end trims",
@@ -55,7 +103,15 @@
    "lm_size": 1024
   },
   "Panel_W_door_side_backing": {
-   "lm": "Panel_W_door_side_backing_lm.ktx2",
+   "lm": {
+    "page": 4,
+    "rect": [
+     0.5,
+     0.5,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 1,
    "probe": 2,
    "orig": "Panel W_door_side - backing",
@@ -63,7 +119,15 @@
    "lm_size": 1024
   },
   "Panel_W_door_side_slats": {
-   "lm": "Panel_W_door_side_slats_lm.ktx2",
+   "lm": {
+    "page": 1,
+    "rect": [
+     0.5,
+     0,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 1,
    "probe": 2,
    "orig": "Panel W_door_side - slats",
@@ -71,7 +135,15 @@
    "lm_size": 1024
   },
   "Panel_W_door_side_end_trims": {
-   "lm": "Panel_W_door_side_end_trims_lm.ktx2",
+   "lm": {
+    "page": 1,
+    "rect": [
+     0.25,
+     0,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 1,
    "probe": 2,
    "orig": "Panel W_door_side - end trims",
@@ -79,7 +151,15 @@
    "lm_size": 1024
   },
   "Bass_trap_SW": {
-   "lm": "Bass_trap_SW_lm.ktx2",
+   "lm": {
+    "page": 2,
+    "rect": [
+     0.5,
+     0,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 1,
    "probe": 2,
    "orig": "Bass trap - SW",
@@ -87,7 +167,15 @@
    "lm_size": 1024
   },
   "Wall_east": {
-   "lm": "Wall_east_lm.ktx2",
+   "lm": {
+    "page": 3,
+    "rect": [
+     0.5,
+     0.5,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 1,
    "probe": 1,
    "orig": "Wall - east",
@@ -95,7 +183,15 @@
    "lm_size": 1024
   },
   "Skirting_east": {
-   "lm": "Skirting_east_lm.ktx2",
+   "lm": {
+    "page": 1,
+    "rect": [
+     0.75,
+     0,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 1,
    "probe": 1,
    "orig": "Skirting - east",
@@ -103,7 +199,15 @@
    "lm_size": 1024
   },
   "Panel_E3_backing": {
-   "lm": "Panel_E3_backing_lm.ktx2",
+   "lm": {
+    "page": 4,
+    "rect": [
+     0.75,
+     0.5,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 1,
    "probe": 0,
    "orig": "Panel E3 - backing",
@@ -111,7 +215,15 @@
    "lm_size": 1024
   },
   "Panel_E3_slats": {
-   "lm": "Panel_E3_slats_lm.ktx2",
+   "lm": {
+    "page": 1,
+    "rect": [
+     0,
+     0.5,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 1,
    "probe": 0,
    "orig": "Panel E3 - slats",
@@ -119,7 +231,15 @@
    "lm_size": 1024
   },
   "Panel_E3_end_trims": {
-   "lm": "Panel_E3_end_trims_lm.ktx2",
+   "lm": {
+    "page": 1,
+    "rect": [
+     0.25,
+     0.5,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 1,
    "probe": 0,
    "orig": "Panel E3 - end trims",
@@ -127,7 +247,15 @@
    "lm_size": 1024
   },
   "Panel_E2_white_fabric": {
-   "lm": "Panel_E2_white_fabric_lm.ktx2",
+   "lm": {
+    "page": 2,
+    "rect": [
+     0.5,
+     0.5,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 1,
    "probe": 1,
    "orig": "Panel E2 - white fabric",
@@ -135,7 +263,15 @@
    "lm_size": 1024
   },
   "Panel_E1_backing": {
-   "lm": "Panel_E1_backing_lm.ktx2",
+   "lm": {
+    "page": 4,
+    "rect": [
+     0.5,
+     0,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 1,
    "probe": 1,
    "orig": "Panel E1 - backing",
@@ -143,7 +279,15 @@
    "lm_size": 1024
   },
   "Panel_E1_slats": {
-   "lm": "Panel_E1_slats_lm.ktx2",
+   "lm": {
+    "page": 1,
+    "rect": [
+     0,
+     0,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 1,
    "probe": 1,
    "orig": "Panel E1 - slats",
@@ -151,7 +295,15 @@
    "lm_size": 1024
   },
   "Panel_E1_end_trims": {
-   "lm": "Panel_E1_end_trims_lm.ktx2",
+   "lm": {
+    "page": 0,
+    "rect": [
+     0.75,
+     0,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 1,
    "probe": 1,
    "orig": "Panel E1 - end trims",
@@ -159,7 +311,15 @@
    "lm_size": 1024
   },
   "Bass_trap_SE": {
-   "lm": "Bass_trap_SE_lm.ktx2",
+   "lm": {
+    "page": 2,
+    "rect": [
+     0.25,
+     0,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 1,
    "probe": 1,
    "orig": "Bass trap - SE",
@@ -167,7 +327,15 @@
    "lm_size": 1024
   },
   "Wall_south": {
-   "lm": "Wall_south_lm.ktx2",
+   "lm": {
+    "page": 4,
+    "rect": [
+     0,
+     0,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 1,
    "probe": 1,
    "orig": "Wall - south",
@@ -175,7 +343,15 @@
    "lm_size": 1024
   },
   "Door_PA_01_leaf": {
-   "lm": "Door_PA_01_leaf_lm.ktx2",
+   "lm": {
+    "page": 6,
+    "rect": [
+     0,
+     0.5,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 1,
    "probe": 1,
    "orig": "Door PA-01 - leaf",
@@ -183,7 +359,15 @@
    "lm_size": 1024
   },
   "Door_PA_01_frame": {
-   "lm": "Door_PA_01_frame_lm.ktx2",
+   "lm": {
+    "page": 0,
+    "rect": [
+     0.75,
+     0.5,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 1,
    "probe": 1,
    "orig": "Door PA-01 - frame",
@@ -191,7 +375,15 @@
    "lm_size": 1024
   },
   "Door_PA_01_lever": {
-   "lm": "Door_PA_01_lever_lm.ktx2",
+   "lm": {
+    "page": 9,
+    "rect": [
+     0.125,
+     0.5,
+     0.0625,
+     0.125
+    ]
+   },
    "channel": 1,
    "probe": 1,
    "orig": "Door PA-01 - lever",
@@ -199,7 +391,15 @@
    "lm_size": 256
   },
   "Wardrobe_carcass": {
-   "lm": "Wardrobe_carcass_lm.ktx2",
+   "lm": {
+    "page": 2,
+    "rect": [
+     0,
+     0.5,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 1,
    "probe": 1,
    "orig": "Wardrobe - carcass",
@@ -207,7 +407,15 @@
    "lm_size": 1024
   },
   "Wardrobe_door_1": {
-   "lm": "Wardrobe_door_1_lm.ktx2",
+   "lm": {
+    "page": 3,
+    "rect": [
+     0,
+     0,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 1,
    "probe": 2,
    "orig": "Wardrobe - door 1",
@@ -215,7 +423,15 @@
    "lm_size": 1024
   },
   "Wardrobe_door_2": {
-   "lm": "Wardrobe_door_2_lm.ktx2",
+   "lm": {
+    "page": 3,
+    "rect": [
+     0.25,
+     0.5,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 1,
    "probe": 1,
    "orig": "Wardrobe - door 2",
@@ -223,7 +439,15 @@
    "lm_size": 1024
   },
   "Wardrobe_door_3": {
-   "lm": "Wardrobe_door_3_lm.ktx2",
+   "lm": {
+    "page": 3,
+    "rect": [
+     0,
+     0.5,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 1,
    "probe": 1,
    "orig": "Wardrobe - door 3",
@@ -231,7 +455,15 @@
    "lm_size": 1024
   },
   "Wardrobe_door_4": {
-   "lm": "Wardrobe_door_4_lm.ktx2",
+   "lm": {
+    "page": 3,
+    "rect": [
+     0.25,
+     0,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 1,
    "probe": 1,
    "orig": "Wardrobe - door 4",
@@ -239,7 +471,15 @@
    "lm_size": 1024
   },
   "Open_shelf_niche": {
-   "lm": "Open_shelf_niche_lm.ktx2",
+   "lm": {
+    "page": 0,
+    "rect": [
+     0.5,
+     0.5,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 1,
    "probe": 1,
    "orig": "Open shelf niche",
@@ -247,7 +487,15 @@
    "lm_size": 1024
   },
   "Wall_north_head_over_glass": {
-   "lm": "Wall_north_head_over_glass_lm.ktx2",
+   "lm": {
+    "page": 3,
+    "rect": [
+     0.75,
+     0,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 1,
    "probe": 0,
    "orig": "Wall - north head over glass",
@@ -255,7 +503,15 @@
    "lm_size": 1024
   },
   "Window_VA_01_frames": {
-   "lm": "Window_VA_01_frames_lm.ktx2",
+   "lm": {
+    "page": 8,
+    "rect": [
+     0.75,
+     0,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 1,
    "probe": 0,
    "orig": "Window VA-01 - frames",
@@ -275,7 +531,15 @@
    "orig": "Window VA-01 - glass outer"
   },
   "Blind_1_roman_dark_wood": {
-   "lm": "Blind_1_roman_dark_wood_lm.ktx2",
+   "lm": {
+    "page": 5,
+    "rect": [
+     0.5,
+     0.5,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 1,
    "probe": 0,
    "orig": "Blind 1 - roman, dark wood",
@@ -283,7 +547,15 @@
    "lm_size": 1024
   },
   "Blind_2_roman_dark_wood": {
-   "lm": "Blind_2_roman_dark_wood_lm.ktx2",
+   "lm": {
+    "page": 5,
+    "rect": [
+     0.75,
+     0,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 1,
    "probe": 0,
    "orig": "Blind 2 - roman, dark wood",
@@ -303,7 +575,15 @@
    "orig": "Sheer curtain - east"
   },
   "Ceiling_gypsum": {
-   "lm": "Ceiling_gypsum_lm.ktx2",
+   "lm": {
+    "page": 3,
+    "rect": [
+     0.5,
+     0,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 1,
    "probe": 1,
    "orig": "Ceiling - gypsum",
@@ -311,7 +591,15 @@
    "lm_size": 1024
   },
   "Soffit_L_fabric": {
-   "lm": "Soffit_L_fabric_lm.ktx2",
+   "lm": {
+    "page": 2,
+    "rect": [
+     0.75,
+     0,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 1,
    "probe": 1,
    "orig": "Soffit - L (fabric)",
@@ -319,7 +607,15 @@
    "lm_size": 1024
   },
   "Soffit_wood_trim": {
-   "lm": "Soffit_wood_trim_lm.ktx2",
+   "lm": {
+    "page": 2,
+    "rect": [
+     0.25,
+     0.5,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 1,
    "probe": 1,
    "orig": "Soffit - wood trim",
@@ -327,7 +623,15 @@
    "lm_size": 1024
   },
   "Ceiling_window_strip": {
-   "lm": "Ceiling_window_strip_lm.ktx2",
+   "lm": {
+    "page": 3,
+    "rect": [
+     0.75,
+     0.5,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 1,
    "probe": 0,
    "orig": "Ceiling - window strip",
@@ -335,7 +639,15 @@
    "lm_size": 1024
   },
   "LED_strip_window_head": {
-   "lm": "LED_strip_window_head_lm.ktx2",
+   "lm": {
+    "page": 7,
+    "rect": [
+     0.25,
+     0,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 1,
    "probe": 0,
    "orig": "LED strip - window head",
@@ -343,7 +655,15 @@
    "lm_size": 1024
   },
   "Cloud_M3_backing": {
-   "lm": "Cloud_M3_backing_lm.ktx2",
+   "lm": {
+    "page": 4,
+    "rect": [
+     0.25,
+     0,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 1,
    "probe": 0,
    "orig": "Cloud M3 - backing",
@@ -351,7 +671,15 @@
    "lm_size": 1024
   },
   "Cloud_M3_slats": {
-   "lm": "Cloud_M3_slats_lm.ktx2",
+   "lm": {
+    "page": 0,
+    "rect": [
+     0.5,
+     0,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 1,
    "probe": 0,
    "orig": "Cloud M3 - slats",
@@ -359,7 +687,15 @@
    "lm_size": 1024
   },
   "Cloud_M3_frame": {
-   "lm": "Cloud_M3_frame_lm.ktx2",
+   "lm": {
+    "page": 0,
+    "rect": [
+     0.25,
+     0,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 1,
    "probe": 0,
    "orig": "Cloud M3 - frame",
@@ -367,7 +703,15 @@
    "lm_size": 1024
   },
   "Cloud_M2_white_fabric": {
-   "lm": "Cloud_M2_white_fabric_lm.ktx2",
+   "lm": {
+    "page": 2,
+    "rect": [
+     0.75,
+     0.5,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 1,
    "probe": 1,
    "orig": "Cloud M2 - white fabric",
@@ -375,7 +719,15 @@
    "lm_size": 1024
   },
   "Cloud_M2_wood_edge": {
-   "lm": "Cloud_M2_wood_edge_lm.ktx2",
+   "lm": {
+    "page": 0,
+    "rect": [
+     0,
+     0.5,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 1,
    "probe": 1,
    "orig": "Cloud M2 - wood edge",
@@ -383,7 +735,15 @@
    "lm_size": 1024
   },
   "Cloud_M1_backing": {
-   "lm": "Cloud_M1_backing_lm.ktx2",
+   "lm": {
+    "page": 4,
+    "rect": [
+     0,
+     0.5,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 1,
    "probe": 1,
    "orig": "Cloud M1 - backing",
@@ -391,7 +751,15 @@
    "lm_size": 1024
   },
   "Cloud_M1_slats": {
-   "lm": "Cloud_M1_slats_lm.ktx2",
+   "lm": {
+    "page": 0,
+    "rect": [
+     0.25,
+     0.5,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 1,
    "probe": 1,
    "orig": "Cloud M1 - slats",
@@ -399,7 +767,15 @@
    "lm_size": 1024
   },
   "Cloud_M1_frame": {
-   "lm": "Cloud_M1_frame_lm.ktx2",
+   "lm": {
+    "page": 0,
+    "rect": [
+     0,
+     0,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 1,
    "probe": 1,
    "orig": "Cloud M1 - frame",
@@ -407,7 +783,15 @@
    "lm_size": 1024
   },
   "Downlights_lenses": {
-   "lm": "Downlights_lenses_lm.ktx2",
+   "lm": {
+    "page": 6,
+    "rect": [
+     0.75,
+     0,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 1,
    "probe": 2,
    "orig": "Downlights - lenses",
@@ -415,7 +799,15 @@
    "lm_size": 1024
   },
   "Downlights_trims": {
-   "lm": "Downlights_trims_lm.ktx2",
+   "lm": {
+    "page": 6,
+    "rect": [
+     0.25,
+     0,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 1,
    "probe": 2,
    "orig": "Downlights - trims",
@@ -423,7 +815,15 @@
    "lm_size": 1024
   },
   "Garden_grass": {
-   "lm": "Garden_grass_lm.ktx2",
+   "lm": {
+    "page": 9,
+    "rect": [
+     0.375,
+     0,
+     0.125,
+     0.25
+    ]
+   },
    "channel": 1,
    "probe": 0,
    "orig": "Garden - grass",
@@ -431,7 +831,15 @@
    "lm_size": 512
   },
   "House_front_wall_stone": {
-   "lm": "House_front_wall_stone_lm.ktx2",
+   "lm": {
+    "page": 9,
+    "rect": [
+     0.25,
+     0.25,
+     0.125,
+     0.25
+    ]
+   },
    "channel": 1,
    "probe": 0,
    "orig": "House front wall - stone",
@@ -439,7 +847,15 @@
    "lm_size": 512
   },
   "Garden_side_wall_west": {
-   "lm": "Garden_side_wall_west_lm.ktx2",
+   "lm": {
+    "page": 9,
+    "rect": [
+     0.375,
+     0.75,
+     0.125,
+     0.25
+    ]
+   },
    "channel": 1,
    "probe": 0,
    "orig": "Garden side wall - west",
@@ -447,7 +863,15 @@
    "lm_size": 512
   },
   "Garden_side_wall_east": {
-   "lm": "Garden_side_wall_east_lm.ktx2",
+   "lm": {
+    "page": 9,
+    "rect": [
+     0.25,
+     0.5,
+     0.125,
+     0.25
+    ]
+   },
    "channel": 1,
    "probe": 0,
    "orig": "Garden side wall - east",
@@ -455,7 +879,15 @@
    "lm_size": 512
   },
   "Kick_Drum": {
-   "lm": "Kick_Drum_lm.ktx2",
+   "lm": {
+    "page": 5,
+    "rect": [
+     0.5,
+     0.25,
+     0.125,
+     0.25
+    ]
+   },
    "channel": 1,
    "probe": 2,
    "orig": "Kick Drum",
@@ -463,7 +895,15 @@
    "lm_size": 512
   },
   "Snare": {
-   "lm": "Snare_lm.ktx2",
+   "lm": {
+    "page": 5,
+    "rect": [
+     0.875,
+     0.75,
+     0.125,
+     0.25
+    ]
+   },
    "channel": 1,
    "probe": 2,
    "orig": "Snare",
@@ -471,7 +911,15 @@
    "lm_size": 512
   },
   "Floor_Tom_14": {
-   "lm": "Floor_Tom_14_lm.ktx2",
+   "lm": {
+    "page": 5,
+    "rect": [
+     0.5,
+     0,
+     0.125,
+     0.25
+    ]
+   },
    "channel": 1,
    "probe": 2,
    "orig": "Floor Tom 14",
@@ -479,7 +927,15 @@
    "lm_size": 512
   },
   "Rack_Tom_10": {
-   "lm": "Rack_Tom_10_lm.ktx2",
+   "lm": {
+    "page": 5,
+    "rect": [
+     0.625,
+     0,
+     0.125,
+     0.25
+    ]
+   },
    "channel": 1,
    "probe": 2,
    "orig": "Rack Tom 10",
@@ -487,7 +943,15 @@
    "lm_size": 512
   },
   "Rack_Tom_12": {
-   "lm": "Rack_Tom_12_lm.ktx2",
+   "lm": {
+    "page": 5,
+    "rect": [
+     0.75,
+     0.5,
+     0.125,
+     0.25
+    ]
+   },
    "channel": 1,
    "probe": 2,
    "orig": "Rack Tom 12",
@@ -495,7 +959,15 @@
    "lm_size": 512
   },
   "Floor_Tom_16": {
-   "lm": "Floor_Tom_16_lm.ktx2",
+   "lm": {
+    "page": 5,
+    "rect": [
+     0.625,
+     0.25,
+     0.125,
+     0.25
+    ]
+   },
    "channel": 1,
    "probe": 2,
    "orig": "Floor Tom 16",
@@ -503,7 +975,15 @@
    "lm_size": 512
   },
   "Hihat_Top": {
-   "lm": "Hihat_Top_lm.ktx2",
+   "lm": {
+    "page": 6,
+    "rect": [
+     0.25,
+     0.75,
+     0.125,
+     0.25
+    ]
+   },
    "channel": 0,
    "probe": 2,
    "orig": "Hihat Top",
@@ -511,7 +991,15 @@
    "lm_size": 512
   },
   "Hihat_Bottom": {
-   "lm": "Hihat_Bottom_lm.ktx2",
+   "lm": {
+    "page": 6,
+    "rect": [
+     0.375,
+     0.75,
+     0.125,
+     0.25
+    ]
+   },
    "channel": 0,
    "probe": 2,
    "orig": "Hihat Bottom",
@@ -519,7 +1007,15 @@
    "lm_size": 512
   },
   "Crash_16": {
-   "lm": "Crash_16_lm.ktx2",
+   "lm": {
+    "page": 6,
+    "rect": [
+     0.25,
+     0.5,
+     0.125,
+     0.25
+    ]
+   },
    "channel": 0,
    "probe": 2,
    "orig": "Crash 16",
@@ -527,7 +1023,15 @@
    "lm_size": 512
   },
   "Crash_18": {
-   "lm": "Crash_18_lm.ktx2",
+   "lm": {
+    "page": 6,
+    "rect": [
+     0,
+     0,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 0,
    "probe": 2,
    "orig": "Crash 18",
@@ -535,7 +1039,15 @@
    "lm_size": 1024
   },
   "Ride": {
-   "lm": "Ride_lm.ktx2",
+   "lm": {
+    "page": 6,
+    "rect": [
+     0.375,
+     0.5,
+     0.125,
+     0.25
+    ]
+   },
    "channel": 0,
    "probe": 2,
    "orig": "Ride",
@@ -543,7 +1055,15 @@
    "lm_size": 512
   },
   "Snare_Stand": {
-   "lm": "Snare_Stand_lm.ktx2",
+   "lm": {
+    "page": 5,
+    "rect": [
+     0.75,
+     0.75,
+     0.125,
+     0.25
+    ]
+   },
    "channel": 0,
    "probe": 2,
    "orig": "Snare Stand",
@@ -551,7 +1071,15 @@
    "lm_size": 512
   },
   "cymbal_stand_3d_model": {
-   "lm": "cymbal_stand_3d_model_lm.ktx2",
+   "lm": {
+    "page": 5,
+    "rect": [
+     0,
+     0,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 0,
    "probe": 2,
    "orig": "cymbal stand 3d model",
@@ -559,7 +1087,15 @@
    "lm_size": 1024
   },
   "cymbal_stand_3d_model_001": {
-   "lm": "cymbal_stand_3d_model_001_lm.ktx2",
+   "lm": {
+    "page": 5,
+    "rect": [
+     0.25,
+     0.5,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 0,
    "probe": 2,
    "orig": "cymbal stand 3d model.001",
@@ -567,7 +1103,15 @@
    "lm_size": 1024
   },
   "cymbal_stand_3d_model_002": {
-   "lm": "cymbal_stand_3d_model_002_lm.ktx2",
+   "lm": {
+    "page": 5,
+    "rect": [
+     0,
+     0.5,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 0,
    "probe": 2,
    "orig": "cymbal stand 3d model.002",
@@ -575,7 +1119,15 @@
    "lm_size": 1024
   },
   "Hihat_Stand": {
-   "lm": "Hihat_Stand_lm.ktx2",
+   "lm": {
+    "page": 5,
+    "rect": [
+     0.25,
+     0,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 0,
    "probe": 2,
    "orig": "Hihat Stand",
@@ -583,7 +1135,15 @@
    "lm_size": 1024
   },
   "Throne": {
-   "lm": "Throne_lm.ktx2",
+   "lm": {
+    "page": 9,
+    "rect": [
+     0.375,
+     0.25,
+     0.125,
+     0.25
+    ]
+   },
    "channel": 1,
    "probe": 2,
    "orig": "Throne",
@@ -591,7 +1151,15 @@
    "lm_size": 512
   },
   "Gretsch_G5420T_Tripo": {
-   "lm": "Gretsch_G5420T_Tripo_lm.ktx2",
+   "lm": {
+    "page": 7,
+    "rect": [
+     0,
+     0,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 0,
    "probe": 1,
    "orig": "Gretsch G5420T (Tripo)",
@@ -599,7 +1167,15 @@
    "lm_size": 1024
   },
   "Tagima_Jazz_Bass_Tripo": {
-   "lm": "Tagima_Jazz_Bass_Tripo_lm.ktx2",
+   "lm": {
+    "page": 6,
+    "rect": [
+     0.5,
+     0,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 0,
    "probe": 1,
    "orig": "Tagima Jazz Bass (Tripo)",
@@ -607,7 +1183,15 @@
    "lm_size": 1024
   },
   "Gibson_Les_Paul_Goldtop_Tripo": {
-   "lm": "Gibson_Les_Paul_Goldtop_Tripo_lm.ktx2",
+   "lm": {
+    "page": 7,
+    "rect": [
+     0.5,
+     0,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 0,
    "probe": 0,
    "orig": "Gibson Les Paul Goldtop (Tripo)",
@@ -615,7 +1199,15 @@
    "lm_size": 1024
   },
   "Fender_Jaguar_Tripo": {
-   "lm": "Fender_Jaguar_Tripo_lm.ktx2",
+   "lm": {
+    "page": 7,
+    "rect": [
+     0,
+     0.5,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 0,
    "probe": 1,
    "orig": "Fender Jaguar (Tripo)",
@@ -623,7 +1215,15 @@
    "lm_size": 1024
   },
   "Hofma_Acoustic_Tripo": {
-   "lm": "Hofma_Acoustic_Tripo_lm.ktx2",
+   "lm": {
+    "page": 7,
+    "rect": [
+     0.25,
+     0.5,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 0,
    "probe": 1,
    "orig": "Hofma Acoustic (Tripo)",
@@ -631,7 +1231,15 @@
    "lm_size": 1024
   },
   "Stand": {
-   "lm": "Stand_lm.ktx2",
+   "lm": {
+    "page": 9,
+    "rect": [
+     0,
+     0.5,
+     0.125,
+     0.25
+    ]
+   },
    "channel": 0,
    "probe": 0,
    "orig": "Stand",
@@ -639,7 +1247,15 @@
    "lm_size": 512
   },
   "Guitar_Rack": {
-   "lm": "Guitar_Rack_lm.ktx2",
+   "lm": {
+    "page": 9,
+    "rect": [
+     0.25,
+     0,
+     0.125,
+     0.25
+    ]
+   },
    "channel": 0,
    "probe": 1,
    "orig": "Guitar Rack",
@@ -647,7 +1263,15 @@
    "lm_size": 512
   },
   "Stand_001": {
-   "lm": "Stand_001_lm.ktx2",
+   "lm": {
+    "page": 9,
+    "rect": [
+     0.125,
+     0.75,
+     0.125,
+     0.25
+    ]
+   },
    "channel": 0,
    "probe": 1,
    "orig": "Stand.001",
@@ -655,7 +1279,15 @@
    "lm_size": 512
   },
   "Bass_stack_Tripo": {
-   "lm": "Bass_stack_Tripo_lm.ktx2",
+   "lm": {
+    "page": 6,
+    "rect": [
+     0.75,
+     0.5,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 0,
    "probe": 2,
    "orig": "Bass stack (Tripo)",
@@ -663,7 +1295,15 @@
    "lm_size": 1024
   },
   "Fender_Blues_Junior_Tripo": {
-   "lm": "Fender_Blues_Junior_Tripo_lm.ktx2",
+   "lm": {
+    "page": 9,
+    "rect": [
+     0.625,
+     0.25,
+     0.125,
+     0.25
+    ]
+   },
    "channel": 0,
    "probe": 1,
    "orig": "Fender Blues Junior (Tripo)",
@@ -671,7 +1311,15 @@
    "lm_size": 512
   },
   "Mic_stand_with_mic_Tripo": {
-   "lm": "Mic_stand_with_mic_Tripo_lm.ktx2",
+   "lm": {
+    "page": 7,
+    "rect": [
+     0.75,
+     0,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 0,
    "probe": 1,
    "orig": "Mic stand with mic (Tripo)",
@@ -679,7 +1327,15 @@
    "lm_size": 1024
   },
   "Desk": {
-   "lm": "Desk_lm.ktx2",
+   "lm": {
+    "page": 6,
+    "rect": [
+     0.5,
+     0.5,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 0,
    "probe": 0,
    "orig": "Desk",
@@ -687,7 +1343,15 @@
    "lm_size": 1024
   },
   "desktop_computer_3d_model": {
-   "lm": "desktop_computer_3d_model_lm.ktx2",
+   "lm": {
+    "page": 9,
+    "rect": [
+     0.5,
+     0,
+     0.125,
+     0.25
+    ]
+   },
    "channel": 1,
    "probe": 0,
    "orig": "desktop computer 3d model",
@@ -695,7 +1359,15 @@
    "lm_size": 512
   },
   "Keyboard_Tripo": {
-   "lm": "Keyboard_Tripo_lm.ktx2",
+   "lm": {
+    "page": 9,
+    "rect": [
+     0.125,
+     0.625,
+     0.0625,
+     0.125
+    ]
+   },
    "channel": 0,
    "probe": 0,
    "orig": "Keyboard (Tripo)",
@@ -703,7 +1375,15 @@
    "lm_size": 256
   },
   "Mouse_Tripo": {
-   "lm": "Mouse_Tripo_lm.ktx2",
+   "lm": {
+    "page": 9,
+    "rect": [
+     0.1875,
+     0.5,
+     0.0625,
+     0.125
+    ]
+   },
    "channel": 0,
    "probe": 0,
    "orig": "Mouse (Tripo)",
@@ -711,7 +1391,15 @@
    "lm_size": 256
   },
   "Office_Chair_Tripo": {
-   "lm": "Office_Chair_Tripo_lm.ktx2",
+   "lm": {
+    "page": 7,
+    "rect": [
+     0.75,
+     0.5,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 0,
    "probe": 0,
    "orig": "Office Chair (Tripo)",
@@ -719,7 +1407,15 @@
    "lm_size": 1024
   },
   "Monitors": {
-   "lm": "Monitors_lm.ktx2",
+   "lm": {
+    "page": 8,
+    "rect": [
+     0.5,
+     0.5,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 1,
    "probe": 0,
    "orig": "Monitors",
@@ -727,7 +1423,15 @@
    "lm_size": 1024
   },
   "Table_lamp_on_Blues_Junior": {
-   "lm": "Table_lamp_on_Blues_Junior_lm.ktx2",
+   "lm": {
+    "page": 9,
+    "rect": [
+     0,
+     0.75,
+     0.125,
+     0.25
+    ]
+   },
    "channel": 1,
    "probe": 1,
    "orig": "Table lamp - on Blues Junior",
@@ -735,7 +1439,15 @@
    "lm_size": 512
   },
   "Table_lamp_on_bass_amp": {
-   "lm": "Table_lamp_on_bass_amp_lm.ktx2",
+   "lm": {
+    "page": 9,
+    "rect": [
+     0.1875,
+     0.625,
+     0.0625,
+     0.125
+    ]
+   },
    "channel": 1,
    "probe": 2,
    "orig": "Table lamp - on bass amp",
@@ -743,7 +1455,15 @@
    "lm_size": 256
   },
   "Pouf_01": {
-   "lm": "Pouf_01_lm.ktx2",
+   "lm": {
+    "page": 9,
+    "rect": [
+     0.25,
+     0.75,
+     0.125,
+     0.25
+    ]
+   },
    "channel": 1,
    "probe": 2,
    "orig": "Pouf 01",
@@ -751,7 +1471,15 @@
    "lm_size": 512
   },
   "Pouf_02": {
-   "lm": "Pouf_02_lm.ktx2",
+   "lm": {
+    "page": 9,
+    "rect": [
+     0.375,
+     0.5,
+     0.125,
+     0.25
+    ]
+   },
    "channel": 1,
    "probe": 2,
    "orig": "Pouf 02",
@@ -759,7 +1487,15 @@
    "lm_size": 512
   },
   "Plant_NE_001": {
-   "lm": "Plant_NE_001_lm.ktx2",
+   "lm": {
+    "page": 8,
+    "rect": [
+     0,
+     0.5,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 0,
    "probe": 0,
    "orig": "Plant NE.001",
@@ -767,7 +1503,15 @@
    "lm_size": 1024
   },
   "Plant_NW_areca_palm_Tripo": {
-   "lm": "Plant_NW_areca_palm_Tripo_lm.ktx2",
+   "lm": {
+    "page": 8,
+    "rect": [
+     0.25,
+     0.5,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 1,
    "probe": 0,
    "orig": "Plant NW - areca palm (Tripo)",
@@ -775,7 +1519,15 @@
    "lm_size": 1024
   },
   "Plant_NW_areca_palm_Tripo_002": {
-   "lm": "Plant_NW_areca_palm_Tripo_002_lm.ktx2",
+   "lm": {
+    "page": 8,
+    "rect": [
+     0,
+     0,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 1,
    "probe": 2,
    "orig": "Plant NW - areca palm (Tripo).002",
@@ -783,7 +1535,15 @@
    "lm_size": 1024
   },
   "Rug_main": {
-   "lm": "Rug_main_lm.ktx2",
+   "lm": {
+    "page": 8,
+    "rect": [
+     0.75,
+     0.5,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 0,
    "probe": 1,
    "orig": "Rug - main",
@@ -791,7 +1551,15 @@
    "lm_size": 1024
   },
   "Rug_drums": {
-   "lm": "Rug_drums_lm.ktx2",
+   "lm": {
+    "page": 8,
+    "rect": [
+     0.5,
+     0,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 0,
    "probe": 2,
    "orig": "Rug - drums",
@@ -799,7 +1567,15 @@
    "lm_size": 1024
   },
   "Rug_desk": {
-   "lm": "Rug_desk_lm.ktx2",
+   "lm": {
+    "page": 8,
+    "rect": [
+     0.25,
+     0,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 0,
    "probe": 0,
    "orig": "Rug - desk",
@@ -807,12 +1583,50 @@
    "lm_size": 1024
   },
   "Bamboo_Diffuser_Tripo": {
-   "lm": "Bamboo_Diffuser_Tripo_lm.ktx2",
+   "lm": {
+    "page": 7,
+    "rect": [
+     0.5,
+     0.5,
+     0.25,
+     0.5
+    ]
+   },
    "channel": 1,
    "probe": 2,
    "orig": "Bamboo Diffuser (Tripo)",
    "lm_mean": 0.2505,
    "lm_size": 1024
   }
+ },
+ "atlas": {
+  "size": [
+   4096,
+   2048
+  ],
+  "pages": [
+   "lm_atlas_0.ktx2",
+   "lm_atlas_1.ktx2",
+   "lm_atlas_2.ktx2",
+   "lm_atlas_3.ktx2",
+   "lm_atlas_4.ktx2",
+   "lm_atlas_5.ktx2",
+   "lm_atlas_6.ktx2",
+   "lm_atlas_7.ktx2",
+   "lm_atlas_8.ktx2",
+   "lm_atlas_9.ktx2"
+  ],
+  "previews": [
+   "lm_atlas_0_preview.ktx2",
+   "lm_atlas_1_preview.ktx2",
+   "lm_atlas_2_preview.ktx2",
+   "lm_atlas_3_preview.ktx2",
+   "lm_atlas_4_preview.ktx2",
+   "lm_atlas_5_preview.ktx2",
+   "lm_atlas_6_preview.ktx2",
+   "lm_atlas_7_preview.ktx2",
+   "lm_atlas_8_preview.ktx2",
+   "lm_atlas_9_preview.ktx2"
+  ]
  }
 }

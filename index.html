@@ -29,6 +29,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RGBELoader } from "three/addons/loaders/RGBELoader.js";
 import { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
+import { mergeGeometries, deinterleaveGeometry } from "three/addons/utils/BufferGeometryUtils.js";
 
 const DIR = "room/";
 const LUT_URL = DIR + "view_lut.bin", LUT_N = 32, LUT_LO = -12.473931188, LUT_SPAN = 25.0;
@@ -112,13 +113,22 @@ hud.textContent = "probes ready, loading room.glb…";
 // Textures and light maps are KTX2 (tools/compress_room.mjs): they stay compressed on the GPU.
 const ktx2 = new KTX2Loader().setTranscoderPath("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/basis/")
                              .detectSupport(renderer);
-const gltf = await new GLTFLoader().setKTX2Loader(ktx2).parseAsync(await getBuf(DIR + "room.ktx2.glb"), "");
 const parseKtx2 = async (buf) => {       // KTX2Loader.parse is an empty stub in r160: load from a blob URL
   const url = URL.createObjectURL(new Blob([buf]));
   try { return await ktx2.loadAsync(url); } finally { URL.revokeObjectURL(url); }
 };
-hud.textContent = "room.glb parsed, loading light maps…";
-let lmDone = 0;
+// Light maps live on atlas pages (room.json "atlas"). Small preview pages load first so the room shows early;
+// the full pages stream in afterwards and replace them (same compressed format: no shader recompiles).
+const atlasTex = async (file) => {
+  const t = await parseKtx2(await getBuf(DIR + file));
+  t.colorSpace = THREE.SRGBColorSpace; t.channel = 1; return t;
+};
+const glbP = getBuf(DIR + "room.ktx2.glb");                  // downloads in parallel with the previews
+const previewP = Promise.all(manifest.atlas.previews.map(atlasTex));
+const gltf = await new GLTFLoader().setKTX2Loader(ktx2).parseAsync(await glbP, "");
+gltf.scene.updateMatrixWorld(true);
+const pageTex = await previewP;
+hud.textContent = "building…";
 const lmIntensity = Math.PI / manifest.lm_scale;
 let texBytes = 0; const seenTex = new Set();
 const countTex = (t) => {
@@ -130,26 +140,60 @@ const countTex = (t) => {
 // Per-object material tweaks where one reflection probe can't match Cycles (it sees the room from elsewhere):
 // the floor toms' dark-chrome disc under the clear head reflects the window in Cycles, near black here.
 const TWEAKS = { "Floor_Tom_14|Dark Chrome": { color: 0.15 }, "Floor_Tom_16|Dark Chrome": { color: 0.15 } };
+// Every mesh is moved to world space and gets its light-map UVs (from its own channel) remapped into its atlas
+// rect as "uv1". Meshes that then share source material, atlas page, probe and tweaks are merged into one mesh
+// (one draw call). Mirrored meshes (negative scale) and transparent ones stay separate.
 const nodes = [];
 gltf.scene.traverse((o) => { if (manifest.objects[o.name]) nodes.push(o); });
-await Promise.all(nodes.map(async (node) => {
+const groups = new Map();                          // key -> { mat, geos: [] }
+const single = [];                                 // [geometry, material] not merged
+const pageMats = manifest.atlas.pages.map(() => []);
+for (const node of nodes) {
   const info = manifest.objects[node.name];
-  let lm = null;
-  if (info.lm) {
-    try {
-      lm = await parseKtx2(await getBuf(DIR + info.lm));       // KTX2: no vertical flip, sRGB from the file
-      lm.colorSpace = THREE.SRGBColorSpace; lm.channel = info.channel; countTex(lm);
-      hud.textContent = `light maps ${++lmDone}`;
-    } catch (e) { console.warn("light map failed", info.lm, e); }
-  }
   node.traverse((o) => {
     if (!o.isMesh) return;
-    const m = o.material = o.material.clone();     // shared materials can carry different light maps
+    const srcMat = o.material;
+    const g = o.geometry.clone();
+    deinterleaveGeometry(g);                       // glTF Transform writes interleaved buffers; merging needs plain ones
+    g.applyMatrix4(o.matrixWorld);
+    const lmInfo = info.lm && typeof info.lm === "object" ? info.lm : null;
+    if (lmInfo) {
+      const src = g.getAttribute(info.channel === 0 ? "uv" : "uv1");
+      const [rx, ry, rw, rh] = lmInfo.rect, a = new Float32Array(src.count * 2);
+      for (let i = 0; i < src.count; i++) { a[2 * i] = rx + src.getX(i) * rw; a[2 * i + 1] = ry + src.getY(i) * rh; }
+      g.setAttribute("uv1", new THREE.BufferAttribute(a, 2));
+    }
+    if (!g.index) g.setIndex([...Array(g.getAttribute("position").count).keys()]);
+    const tw = TWEAKS[node.name + "|" + srcMat.name];
+    const mirrored = o.matrixWorld.determinant() < 0;
+    // rough, non-metal surfaces: reflections too blurry to tell the probes apart -> one probe, so they can merge
+    const probe = srcMat.roughness >= 0.6 && srcMat.metalness < 0.5 ? 1 : info.probe;
+    const key = [srcMat.uuid, lmInfo ? lmInfo.page : -1, probe, tw ? node.name : "",
+                 Object.keys(g.attributes).sort().join(","), (info.lm_mean > 0.02) ? 1 : 0].join("|");
+    if (mirrored || srcMat.transparent) { single.push([g, makeMat(srcMat, info, lmInfo, tw, probe)]); return; }
+    if (!groups.has(key)) groups.set(key, { mat: makeMat(srcMat, info, lmInfo, tw, probe), geos: [] });
+    groups.get(key).geos.push(g);
+  });
+}
+const root = new THREE.Group();
+for (const { mat, geos } of groups.values()) {
+  const merged = geos.length > 1 ? mergeGeometries(geos, false) : geos[0];
+  if (merged) root.add(new THREE.Mesh(merged, mat));
+  else for (const g of geos) root.add(new THREE.Mesh(g, mat));
+}
+for (const [g, m] of single) root.add(new THREE.Mesh(g, m));
+const mergeStats = { groups: groups.size, merged: [...groups.values()].filter((v) => v.geos.length > 1).length,
+  single: single.length, keys: [...groups.keys()] };
+pageTex.forEach(countTex);
+
+function makeMat(srcMat, info, lmInfo, tw, probe) {
+    const m = srcMat.clone();                      // shared materials can carry different light maps
+    const lm = lmInfo ? pageTex[lmInfo.page] : null;
+    if (lm) pageMats[lmInfo.page].push(m);
     m.side = THREE.DoubleSide;                     // Cycles renders both sides; single-sided hoops showed holes
-    const tw = TWEAKS[node.name + "|" + m.name];
     if (tw && tw.color !== undefined) m.color.setRGB(tw.color, tw.color, tw.color);
     for (const k of ["map", "normalMap", "roughnessMap", "metalnessMap", "emissiveMap"]) countTex(m[k]);
-    m.envMap = envs[info.probe];
+    m.envMap = envs[probe];
     m.toneMapped = true;
     if (lm) { m.lightMap = lm; m.lightMapIntensity = lmIntensity; }
     // Specular occlusion: the probes don't know a spot is shadowed (inside a drum shell), so reflections there
@@ -176,13 +220,31 @@ await Promise.all(nodes.map(async (node) => {
     };
     m.customProgramCacheKey = () => (lm ? "lm" : "nolm") + (occ ? "so" : "");
     m.needsUpdate = true;
-  });
-}));
-scene.add(gltf.scene);
-hud.textContent = "compiling…";
-window.roomTest = { renderer, scene, camera, controls, manifest };
+    return m;
+}
+scene.add(root);
+hud.textContent = "compiling shaders…";
+await renderer.compileAsync(scene, camera);        // warm up: no freeze on the first frames
+window.roomTest = { renderer, scene, camera, controls, manifest, root, mergeStats };
 
 const loadMs = performance.now() - t0;
+// Full-resolution light-map pages: stream in and replace the previews (2 at a time)
+(async () => {
+  const todo = manifest.atlas.pages.map((f, i) => [f, i]);
+  const worker = async () => {
+    for (let job; (job = todo.shift());) {
+      const [f, i] = job;
+      try {
+        const t = await atlasTex(f);
+        for (const m of pageMats[i]) m.lightMap = t;
+        seenTex.delete(pageTex[i]); texBytes -= pageTex[i].mipmaps.reduce((s, mm) => s + mm.data.byteLength, 0);
+        pageTex[i].dispose(); countTex(t);
+      } catch (e) { console.warn("light-map page failed", f, e); }
+    }
+  };
+  await Promise.all([worker(), worker()]);
+  window.roomTest.fullMs = performance.now() - t0;
+})();
 let frames = 0, last = performance.now();
 function tick(now) {
   controls.update();
