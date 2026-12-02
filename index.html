@@ -176,12 +176,17 @@ const TWEAKS = { "Floor_Tom_14|Dark Chrome": { color: 0.15 }, "Floor_Tom_16|Dark
 // (one draw call). Mirrored meshes (negative scale) and transparent ones stay separate.
 const nodes = [];
 gltf.scene.traverse((o) => { if (manifest.objects[o.name]) nodes.push(o); });
-// Built-in volumes the camera must stay out of, like walls (wardrobe, niche, bass traps): world boxes.
-const SOLID = /^(Wardrobe_|Open_shelf_niche|Bass_trap_)/;
-const solidBoxes = new Map();
+// Built-in volumes the camera must stay out of, like walls (wardrobe, niche, bass traps, ceiling clouds,
+// soffit): world boxes, one per wardrobe / cloud (all its parts together).
+const SOLID = /^(Wardrobe_|Open_shelf_niche|Bass_trap_|Cloud_M\d_)/;
+const solidBoxes = new Map([   // the L-shaped soffit as its two legs (music_room.json "ceiling.soffit"): one box would cap the whole room
+  ["Soffit_south", new THREE.Box3(new THREE.Vector3(0, 2.15, 3.8), new THREE.Vector3(5.16, 2.44, 5.46))],
+  ["Soffit_west", new THREE.Box3(new THREE.Vector3(0, 2.15, 0.2), new THREE.Vector3(1.0, 2.44, 5.46))],
+]);
 for (const node of nodes) {
   if (!SOLID.test(node.name)) continue;
-  const k = node.name.startsWith("Wardrobe_") ? "Wardrobe" : node.name, b = new THREE.Box3().setFromObject(node);
+  const n = node.name, b = new THREE.Box3().setFromObject(node);
+  const k = n.startsWith("Wardrobe_") ? "Wardrobe" : n.startsWith("Cloud_") ? n.slice(0, 8) : n;
   if (solidBoxes.has(k)) solidBoxes.get(k).union(b); else solidBoxes.set(k, b);
 }
 const groups = new Map();                          // key -> { mat, geos: [] }
