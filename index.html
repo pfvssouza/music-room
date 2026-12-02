@@ -31,6 +31,7 @@ import { RGBELoader } from "three/addons/loaders/RGBELoader.js";
 import { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
 import { mergeGeometries, deinterleaveGeometry } from "three/addons/utils/BufferGeometryUtils.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { computeBoundsTree, acceleratedRaycast } from "https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.8/build/index.module.js";
 
 const DIR = "room/";
 const LUT_URL = DIR + "view_lut.bin", LUT_N = 32, LUT_LO = -12.473931188, LUT_SPAN = 25.0;
@@ -327,9 +328,41 @@ const loadMs = performance.now() - t0;
   await Promise.all([worker(), worker()]);
   window.roomTest.fullMs = performance.now() - t0;
 })();
+// Camera confinement: the orbit target stays inside the room; the camera stays inside the room's walls and in
+// front of the first solid surface between it and the target (no ending up inside a wall, the desk or outside).
+controls.minDistance = 0.3; controls.maxDistance = 5;
+const CAM_BOX = new THREE.Box3(new THREE.Vector3(0.15, 0.15, 0.15), new THREE.Vector3(5.01, 2.3, 5.31));
+const TARGET_BOX = new THREE.Box3(new THREE.Vector3(0.4, 0.2, 0.4), new THREE.Vector3(4.76, 2.0, 5.06));
+const colliders = [];                              // filled once their ray-test trees are built (below)
+// Ray tests against ~80K triangles cost about 6 ms per moving frame; a bounding-volume tree makes it ~0.05 ms.
+// Built after the first frames; until then only the room box applies.
+setTimeout(() => {
+  for (const o of root.children) {
+    if (!o.isMesh || o.material.transparent) continue;
+    o.geometry.boundsTree = computeBoundsTree.call(o.geometry) || o.geometry.boundsTree;
+    o.raycast = acceleratedRaycast; colliders.push(o);
+  }
+}, 500);
+const camRay = new THREE.Ray(), camCast = Object.assign(new THREE.Raycaster(), { firstHitOnly: true }), camDir = new THREE.Vector3(), camHit = new THREE.Vector3();
+const lastCam = new THREE.Vector3(), lastTgt = new THREE.Vector3();
+function confineCamera() {
+  if (camera.position.equals(lastCam) && controls.target.equals(lastTgt)) return;   // only when it moved
+  controls.target.clamp(TARGET_BOX.min, TARGET_BOX.max);
+  camDir.subVectors(camera.position, controls.target);
+  const dist = camDir.length(); camDir.divideScalar(dist || 1);
+  camRay.set(controls.target, camDir);
+  let maxD = camRay.intersectBox(CAM_BOX, camHit) ? camHit.distanceTo(controls.target) : dist;
+  camCast.set(controls.target, camDir); camCast.near = 0; camCast.far = Math.min(dist, maxD) + 0.12;
+  const hit = camCast.intersectObjects(colliders, false)[0];
+  if (hit) maxD = Math.min(maxD, hit.distance - 0.12);
+  if (dist > maxD) camera.position.copy(controls.target).addScaledVector(camDir, Math.max(maxD, 0.05));
+  lastCam.copy(camera.position); lastTgt.copy(controls.target);
+}
+window.roomTest.confineCamera = confineCamera;
 let frames = 0, last = performance.now();
 function tick(now) {
   controls.update();
+  confineCamera();
   renderer.render(scene, camera);
   frames++;
   if (now - last >= 500) {
