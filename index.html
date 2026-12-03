@@ -502,18 +502,19 @@ window.roomTest.confineCamera = confineCamera; window.roomTest.solidBoxes = soli
 // fine animated film grain. One extra pass, no extra textures.
 const POST = {
   ca: { value: 0.0012 },          // chromatic aberration (uv shift at the corners)
-  vignette: { value: 0.2 },       // darkening at the corners
+  vignette: { value: 0.15 },      // darkening at the corners
   grain: { value: 0.022 },        // grain amplitude (display values)
-  saturation: { value: 0.94 },
-  contrast: { value: 1.06 },
-  shadowTint: { value: new THREE.Vector3(0.985, 0.995, 1.02) },
-  highlightTint: { value: new THREE.Vector3(1.02, 1.0, 0.975) },
+  saturation: { value: 0.93 },
+  contrast: { value: 0.95 },      // < 1: softer (pivot at mid-grey)
+  lift: { value: 0.012 },         // raises the blacks a little (faded film toe)
+  shadowTint: { value: new THREE.Vector3(0.95, 1.0, 1.05) },      // teal-ish shadows
+  highlightTint: { value: new THREE.Vector3(1.04, 1.0, 0.93) },   // amber highlights
 };
 const postMat = new THREE.ShaderMaterial({
   uniforms: { tScene: { value: sceneRT.texture }, aspect: { value: 1 }, frame: { value: 0 }, ...POST },
   vertexShader: "varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4( position.xy, 0.0, 1.0 ); }",
   fragmentShader: `
-    uniform sampler2D tScene; uniform float aspect, frame, ca, vignette, grain, saturation, contrast;
+    uniform sampler2D tScene; uniform float aspect, frame, ca, vignette, grain, saturation, contrast, lift;
     uniform vec3 shadowTint, highlightTint; varying vec2 vUv;
     float hash( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * 0.1031 ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.x + q.y ) * q.z ); }
     vec3 toSRGB( vec3 c ) { c = clamp( c, 0.0, 1.0 ); return mix( c * 12.92, 1.055 * pow( c, vec3( 1.0 / 2.4 ) ) - 0.055, step( 0.0031308, c ) ); }
@@ -525,7 +526,9 @@ const postMat = new THREE.ShaderMaterial({
       float l = dot( c, vec3( 0.2126, 0.7152, 0.0722 ) );
       c = mix( vec3( l ), c, saturation );
       c = 0.18 * pow( max( c, 0.0 ) / 0.18, vec3( contrast ) );
-      c *= mix( shadowTint, highlightTint, smoothstep( 0.02, 0.5, l ) );
+      float lt = smoothstep( 0.0, 0.45, dot( c, vec3( 0.2126, 0.7152, 0.0722 ) ) );
+      c *= mix( shadowTint, highlightTint, lt );                     // split toning
+      c = c * ( 1.0 - lift ) + lift;                                  // lifted blacks
       c *= 1.0 - vignette * smoothstep( 0.3, 1.0, r );
       vec3 s = toSRGB( c );
       float g = hash( gl_FragCoord.xy + frame * 61.7 ) - 0.5;
