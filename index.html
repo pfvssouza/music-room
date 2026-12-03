@@ -451,6 +451,27 @@ function confineCamera() {
   if (dist > maxD) camera.position.copy(controls.target).addScaledVector(camDir, Math.max(maxD, 0.05));
   lastCam.copy(camera.position); lastTgt.copy(controls.target);
 }
+// Zoom: toward the cursor, and once the camera is close to its orbit point, zooming in keeps walking forward
+// (camera and orbit point together) instead of creeping ever slower toward a point it can't pass.
+controls.zoomToCursor = true;
+const NEAR = 0.45, fwd = new THREE.Vector3();
+function walkForward(step) {
+  fwd.subVectors(controls.target, camera.position).normalize().multiplyScalar(step);
+  const t = controls.target.clone().add(fwd).clamp(TARGET_BOX.min, TARGET_BOX.max);
+  if (t.distanceTo(controls.target) < step * 0.9) return;     // the orbit point is at the room's edge: stop there
+  camera.position.add(fwd); controls.target.copy(t); controls.update(); confineCamera();
+}
+renderer.domElement.addEventListener("wheel", (e) => {
+  if (e.deltaY < 0 && camera.position.distanceTo(controls.target) < NEAR) walkForward(Math.min(0.25, 0.0015 * -e.deltaY));
+}, { passive: true });
+let pinch = 0;
+renderer.domElement.addEventListener("touchmove", (e) => {
+  if (e.touches.length !== 2) { pinch = 0; return; }
+  const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+  if (pinch && d > pinch && camera.position.distanceTo(controls.target) < NEAR) walkForward(Math.min(0.2, (d - pinch) * 0.004));
+  pinch = d;
+}, { passive: true });
+renderer.domElement.addEventListener("touchend", () => { pinch = 0; }, { passive: true });
 window.roomTest.confineCamera = confineCamera; window.roomTest.solidBoxes = solidBoxes;
 let frames = 0, last = performance.now();
 function tick(now) {
