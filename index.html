@@ -502,11 +502,11 @@ window.roomTest.confineCamera = confineCamera; window.roomTest.solidBoxes = soli
 // fine animated film grain. One extra pass, no extra textures.
 const POST = {
   ca: { value: 0.0012 },          // chromatic aberration (uv shift at the corners)
-  vignette: { value: 0.15 },      // darkening at the corners
+  vignette: { value: 0.2 },       // darkening at the corners
   grain: { value: 0.022 },        // grain amplitude (display values)
-  saturation: { value: 0.93 },
+  saturation: { value: 0.94 },
   contrast: { value: 0.95 },      // < 1: softer (pivot at mid-grey)
-  lift: { value: 0.012 },         // raises the blacks a little (faded film toe)
+  lift: { value: 0.0 },           // raise the blacks (faded film); owner: washed out, keep 0
   shadowTint: { value: new THREE.Vector3(0.95, 1.0, 1.05) },      // teal-ish shadows
   highlightTint: { value: new THREE.Vector3(1.04, 1.0, 0.93) },   // amber highlights
 };
