@@ -576,6 +576,123 @@ addEventListener("resize", () => {
   renderer.setSize(innerWidth, innerHeight);
   fitLens(); sizeRT();
 });
+
+// View capture (owner tool, only with ?views in the address): frame a shot, press C or "Save view"; the list keeps
+// position, orbit point and lens per view (in this browser's storage), "Go" glides back to check it, "Copy all" gives
+// the JSON for the tour and the view stepper. "UI guides" outlines where the bottom bar and the tour card will sit.
+if (new URLSearchParams(location.search).has("views")) {
+  const KEY = "musicRoomViews";
+  let views = [];
+  try { views = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch {}
+  const store = () => { try { localStorage.setItem(KEY, JSON.stringify(views)); } catch {} };
+  const r3 = (v) => [v.x, v.y, v.z].map(n => +n.toFixed(3));
+  const css = document.createElement("style");
+  css.textContent = `
+    #vc { position: fixed; right: 12px; top: 12px; width: 330px; max-height: calc(100% - 24px); overflow: auto; z-index: 5;
+      background: rgba(26,20,17,.72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255,244,228,.16); border-radius: 16px; padding: 14px; color: #F3ECE2; font: 13px/1.4 system-ui, sans-serif; }
+    #vc h3 { margin: 0 0 2px; font-size: 15px; } #vc .dim { color: #BFB2A0; }
+    #vc .now { font-variant-numeric: tabular-nums; margin: 8px 0 10px; white-space: pre; font-size: 12px; }
+    #vc button { font: inherit; color: #F3ECE2; background: rgba(255,248,236,.12); border: 1px solid rgba(255,244,228,.16);
+      border-radius: 9px; padding: 6px 10px; cursor: pointer; } #vc button:hover { background: rgba(255,248,236,.22); }
+    #vc button.main { background: rgba(201,162,91,.25); border-color: rgba(201,162,91,.6); width: 100%; padding: 9px; font-weight: 600; }
+    #vc .row { display: flex; gap: 5px; align-items: center; padding: 6px 0; border-top: 1px solid rgba(255,244,228,.12); }
+    #vc .row input { flex: 1; min-width: 0; font: inherit; color: inherit; background: transparent; border: 0; border-bottom: 1px dashed rgba(255,244,228,.25); padding: 3px 0; }
+    #vc .row button { padding: 4px 7px; } #vc .row.on input { color: #C9A25B; }
+    #vc .bar { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; } #vc .msg { min-height: 1.4em; margin-top: 6px; color: #C9A25B; }
+    #vc.min > :not(h3):not(.main) { display: none; } #vc.min .main { margin-top: 8px; } #vc h3 { cursor: pointer; }
+    .vg { position: fixed; pointer-events: none; border: 1.5px dashed rgba(201,162,91,.85); border-radius: 28px; z-index: 4; }
+    @media (max-width: 600px) { #vc { left: 12px; right: 12px; width: auto; top: auto; bottom: 12px; max-height: 45%; } }`;
+  document.head.append(css);
+  const el = document.createElement("div"); el.id = "vc"; document.body.append(el);
+  el.innerHTML = `<h3>View capture <span class="dim">(tap to fold)</span></h3>
+    <div class="dim">Frame the shot, then press C or Save view.</div>
+    <div class="now"></div>
+    <button class="main" data-a="save">Save view (C)</button>
+    <div class="list"></div>
+    <div class="bar"><button data-a="copy">Copy all</button><button data-a="import">Import</button>
+      <button data-a="guides">UI guides</button><button data-a="clear">Clear all</button></div>
+    <div class="msg"></div>`;
+  const nowEl = el.querySelector(".now"), listEl = el.querySelector(".list"), msgEl = el.querySelector(".msg");
+  const say = (t) => { msgEl.textContent = t; clearTimeout(say.t); say.t = setTimeout(() => msgEl.textContent = "", 2500); };
+  let active = -1;
+  const snap = (name) => ({ name, pos: r3(camera.position), target: r3(controls.target), lensMM: VIEW.lensMM,
+    screen: [innerWidth, innerHeight] });
+  function draw() {
+    listEl.innerHTML = views.map((v, i) => `<div class="row${i === active ? " on" : ""}" data-i="${i}">
+      <span class="dim">${i + 1}</span><input value="${v.name.replace(/"/g, "&quot;")}" aria-label="View name">
+      <button data-a="go" title="Glide to this view">Go</button><button data-a="update" title="Replace with the current camera">Update</button>
+      <button data-a="up" title="Move up" ${i ? "" : "disabled"}>↑</button><button data-a="del" title="Delete">✕</button></div>`).join("");
+  }
+  draw();
+  let tween = null;                                   // Go: glide to the saved view (previews the tour move)
+  const stopMomentum = () => {                        // drop leftover orbit drift without applying it
+    const p = camera.position.clone(), t = controls.target.clone();
+    controls.enableDamping = false; controls.update(); controls.enableDamping = true;
+    camera.position.copy(p); controls.target.copy(t);
+  };
+  function glide(v) {
+    stopMomentum();
+    tween = { t: 0, p0: camera.position.clone(), t0: controls.target.clone(),
+      p1: new THREE.Vector3(...v.pos), t1: new THREE.Vector3(...v.target) };
+  }
+  const ease = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  let lastT = performance.now();
+  (function step(now) {
+    const dt = (now - lastT) / 1000; lastT = now;
+    if (tween) {
+      tween.t = Math.min(1, tween.t + dt / 1.6); const k = ease(tween.t);
+      camera.position.lerpVectors(tween.p0, tween.p1, k); controls.target.lerpVectors(tween.t0, tween.t1, k);
+      if (tween.t >= 1) { tween = null; stopMomentum(); }
+    }
+    nowEl.textContent = `camera  ${r3(camera.position).join("  ")}\norbit   ${r3(controls.target).join("  ")}\nlens    ${VIEW.lensMM} mm   screen ${innerWidth}×${innerHeight}`;
+    requestAnimationFrame(step);
+  })(lastT);
+  renderer.domElement.addEventListener("pointerdown", () => { tween = null; });
+  const save = () => { views.push(snap(`View ${views.length + 1}`)); active = views.length - 1; store(); draw(); say(`Saved view ${views.length}`); };
+  async function copy() {
+    const text = JSON.stringify(views, null, 1);
+    try { await navigator.clipboard.writeText(text); say(`Copied ${views.length} views`); }
+    catch { const ta = document.createElement("textarea"); ta.value = text; document.body.append(ta); ta.select();
+      document.execCommand("copy"); ta.remove(); say(`Copied ${views.length} views`); }
+  }
+  let guides = [];
+  function toggleGuides() {
+    if (guides.length) { guides.forEach(g => g.remove()); guides = []; return; }
+    const phone = innerWidth < 600, mk = (s) => { const g = document.createElement("div"); g.className = "vg"; Object.assign(g.style, s); document.body.append(g); guides.push(g); };
+    mk(phone ? { left: "16px", right: "16px", bottom: "26px", height: "50px" }                         // bottom bar
+             : { left: "calc(50% - 250px)", width: "500px", bottom: "32px", height: "56px" });
+    mk(phone ? { left: "14px", right: "14px", bottom: "92px", height: "160px", borderRadius: "24px" }   // tour card
+             : { left: "calc(50% - 220px)", width: "440px", bottom: "108px", height: "150px", borderRadius: "24px" });
+  }
+  el.addEventListener("click", (e) => {
+    if (e.target.closest("h3")) { el.classList.toggle("min"); return; }
+    const a = e.target.dataset.a; if (!a) return;
+    const i = +e.target.closest(".row")?.dataset.i;
+    if (a === "save") save();
+    else if (a === "go") { active = i; glide(views[i]); draw(); }
+    else if (a === "update") { views[i] = { ...snap(views[i].name) }; active = i; store(); draw(); say(`Updated ${views[i].name}`); }
+    else if (a === "up") { [views[i - 1], views[i]] = [views[i], views[i - 1]]; active = i - 1; store(); draw(); }
+    else if (a === "del") { if (confirm(`Delete "${views[i].name}"?`)) { views.splice(i, 1); active = -1; store(); draw(); } }
+    else if (a === "copy") copy();
+    else if (a === "import") {
+      const t = prompt("Paste views JSON (replaces the list):"); if (!t) return;
+      try { const v = JSON.parse(t); if (!Array.isArray(v)) throw 0; views = v; active = -1; store(); draw(); say(`Imported ${v.length} views`); }
+      catch { say("That text isn't a views list"); }
+    }
+    else if (a === "guides") toggleGuides();
+    else if (a === "clear") { if (views.length && confirm("Delete every saved view?")) { views = []; active = -1; store(); draw(); } }
+  });
+  el.addEventListener("input", (e) => {
+    const i = +e.target.closest(".row")?.dataset.i; if (Number.isNaN(i)) return;
+    views[i].name = e.target.value; store();
+  });
+  addEventListener("keydown", (e) => {
+    if (e.target.matches("input, textarea") || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === "c" || e.key === "C") save();
+  });
+  window.roomTest.views = () => views;
+}
 </script>
 </body>
 </html>
