@@ -820,8 +820,8 @@ addEventListener("resize", () => {
   };
   // The view direction turns as yaw + pitch (never through the vertical), so a big turn can't flip the
   // camera over; the duration comes from the turn and the travel, so the turn rate stays gentle
-  // (~24°/s average, ~38°/s peak with the sine ease) and the walk ~0.6 m/s.
-  const TURN_DEG_S = 24, MOVE_M_S = 0.6, GLIDE_MIN = 2.2, GLIDE_MAX = 7.5;
+  // (~31°/s average, ~49°/s peak with the sine ease) and the walk ~0.78 m/s.
+  const TURN_DEG_S = 31, MOVE_M_S = 0.78, GLIDE_MIN = 1.7, GLIDE_MAX = 5.8;   // 30% faster than the first calm pass (owner, 2026-12-04)
   const easeSine = (x) => 0.5 - 0.5 * Math.cos(Math.PI * x);
   const wrapPi = (a) => Math.atan2(Math.sin(a), Math.cos(a));
   const aim = (p, t) => { const v = t.clone().sub(p); return { yaw: Math.atan2(v.x, v.z), pitch: Math.atan2(v.y, Math.hypot(v.x, v.z)), dist: v.length() }; };
