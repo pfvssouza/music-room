@@ -1,15 +1,93 @@
 <!doctype html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Room Light Maps</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root { --bg: #111; --fg: #e8e4dc; --dim: #9a958c; }
   html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font: 13px/1.4 system-ui, sans-serif; overflow: hidden; }
-  canvas { display: block; }
+  canvas { display: block; touch-action: none; }
   #hud { position: fixed; left: 12px; top: 12px; background: rgba(0,0,0,.55); padding: 8px 10px; border-radius: 6px; white-space: pre; font-variant-numeric: tabular-nums; pointer-events: none; }
   #hud span { color: var(--dim); }
+  /* Guided tour UI (approved concept, refs/ui/concepts/tour/): frosted bar, card, lines and tags over the canvas */
+  .ui { --glass: rgba(24,19,16,.58); --ivory: #F3ECE2; --muted: #BFB2A0; --brass: #C9A25B; --hair: rgba(255,244,228,.16); --line: #E9C987;
+    --ease: cubic-bezier(.2,.8,.2,1); font-family: 'Instrument Sans', system-ui, sans-serif; color: var(--ivory); -webkit-font-smoothing: antialiased; }
+  .ui button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .ui button:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+  .glass { background: var(--glass); backdrop-filter: blur(20px) saturate(1.2); -webkit-backdrop-filter: blur(20px) saturate(1.2);
+    border: 1px solid var(--hair); box-shadow: inset 0 1px 0 rgba(255,250,240,.2), inset 0 -1px 0 rgba(0,0,0,.18), 0 14px 36px rgba(0,0,0,.32); }
+  .i { width: 22px; height: 22px; stroke: var(--ivory); fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .i.s { width: 18px; height: 18px; }
+  #bar { position: fixed; left: 50%; bottom: max(40px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: 10px; align-items: center; z-index: 3; }
+  #bar[hidden], #bar .mode[hidden], #bar [hidden] { display: none; }
+  .pill { height: 56px; border-radius: 28px; display: flex; align-items: center; gap: 2px; padding: 0 6px; }
+  .rbtn { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+  .ui .go { height: 44px; border-radius: 22px; padding: 0 18px 0 14px; display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 15px; white-space: nowrap;
+    background: rgba(201,162,91,.22); transition: background .2s; }
+  .ui .go:hover { background: rgba(201,162,91,.34); }
+  .ui .go .i { fill: var(--ivory); stroke: none; width: 16px; height: 16px; }
+  .ui .step { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; transition: background .2s; }
+  .ui .step:hover, .rbtn:hover { background: rgba(255,248,236,.12); }
+  .ui .next { height: 44px; border-radius: 22px; padding: 0 14px 0 18px; display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 15px;
+    background: rgba(255,248,236,.16); transition: background .2s; }
+  .ui .next:hover { background: rgba(255,248,236,.26); }
+  .tcount { white-space: nowrap; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; padding: 0 10px; min-width: 3.6em; text-align: center; }
+  #bar .mode { display: flex; gap: 10px; align-items: center; animation: barIn .32s var(--ease); }
+  @keyframes barIn { from { opacity: 0; transform: translateY(6px) scale(.97); } }
+  #card { position: fixed; left: 40px; bottom: max(40px, env(safe-area-inset-bottom)); width: 470px; box-sizing: border-box; max-height: calc(100% - 80px); overflow: auto;
+    border-radius: 24px; padding: 20px 24px; z-index: 3; transform-origin: 0 100%; scrollbar-width: none;
+    transition: opacity .32s var(--ease), transform .32s var(--ease); }
+  #card.off { opacity: 0; transform: translateY(10px) scale(.98); pointer-events: none; }
+  #card[hidden] { display: none; }
+  .prog { display: flex; gap: 4px; margin: -6px 0 10px; }
+  .prog button { flex: 1; height: 15px; display: flex; align-items: center; }
+  .prog button::before { content: ""; flex: 1; height: 3px; border-radius: 2px;
+    background: linear-gradient(90deg, var(--brass) calc(var(--p, 0) * 100%), rgba(255,244,228,.18) 0); }
+  .cbody { transition: opacity .2s ease-out, transform .2s ease-out; }
+  .cbody.out { opacity: 0; transform: translateY(4px); }
+  .eb { display: flex; gap: 10px; align-items: baseline; font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--brass); margin-bottom: 6px; }
+  .eb span { font-variant-numeric: tabular-nums; color: var(--muted); letter-spacing: .06em; }
+  #card h2 { font-size: 22px; font-weight: 600; letter-spacing: -.005em; line-height: 1.25; margin: 0 0 8px; text-wrap: balance; }
+  #card p { font-size: 15px; line-height: 1.55; color: #E6DCCD; margin: 0; text-wrap: pretty; }
+  .specs { margin-top: 14px; border-top: 1px solid var(--hair); padding-top: 10px; display: grid; gap: 5px; }
+  .sp { display: grid; grid-template-columns: 96px 1fr; font-size: 13px; line-height: 1.4; }
+  .sp span { color: var(--muted); } .sp b { font-weight: 500; font-variant-numeric: tabular-nums; }
+  .inset { display: block; width: 100%; height: auto; margin-top: 14px; border-radius: 12px; background: rgba(255,248,236,.05); border: 1px solid var(--hair); padding: 6px 8px; box-sizing: border-box; }
+  .inset .lbl text { font-family: 'Instrument Sans', sans-serif; font-size: 7.5px; fill: #BFB2A0; letter-spacing: .02em; }
+  .inset .lbl .acc { fill: #E9C987; font-weight: 600; font-size: 8px; }
+  #ov { position: fixed; inset: 0; pointer-events: none; z-index: 2; opacity: 0; transition: opacity .25s ease-out; }
+  #ov svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .ray { fill: none; stroke: var(--line); stroke-width: 1.6; stroke-linecap: round; filter: url(#sh); }
+  .chev { fill: none; stroke: var(--line); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .gone { fill: none; stroke-width: 1.6; stroke-dasharray: 5 6; stroke-linecap: round; }
+  .hair { stroke: rgba(243,236,226,.55); stroke-width: 1; stroke-dasharray: 3 5; }
+  .src { fill: var(--line); filter: url(#sh); }
+  .ear { fill: rgba(20,16,13,.35); stroke: var(--ivory); stroke-width: 1.4; }
+  .ring { fill: rgba(20,16,13,.25); stroke: var(--line); stroke-width: 1.6; }
+  .halo { fill: none; stroke: var(--line); stroke-width: 1; }
+  .lead { stroke: rgba(243,236,226,.75); stroke-width: 1; }
+  .dot { fill: var(--ivory); stroke: rgba(0,0,0,.35); stroke-width: 1; }
+  .tag { position: absolute; left: 0; top: 0; height: 30px; display: flex; align-items: center; padding: 0 12px; border-radius: 15px; font-size: 13px; font-weight: 500;
+    letter-spacing: .01em; white-space: nowrap; background: rgba(22,18,15,.62); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--hair); opacity: 0; box-sizing: border-box; }
+  .tag.big { height: 44px; border-radius: 22px; padding: 0 16px 0 14px; gap: 8px; }
+  .tag.big b { font-size: 22px; font-weight: 600; color: #F2D9A6; font-variant-numeric: tabular-nums; }
+  .tag.big span { color: var(--muted); }
+  @media (max-width: 1279px) and (min-width: 601px) { #card { bottom: 120px; max-height: calc(100% - 160px); } }
+  @media (max-width: 600px) {
+    #bar { bottom: max(24px, env(safe-area-inset-bottom)); }
+    .pill { height: 50px; border-radius: 25px; } .rbtn { width: 50px; height: 50px; } .ui .next, .ui .go { height: 40px; }
+    #card { left: 12px; right: 12px; width: auto; bottom: calc(max(24px, env(safe-area-inset-bottom)) + 62px); padding: 16px 18px; border-radius: 22px; max-height: 52%; }
+    #card h2 { font-size: 19px; } #card p { font-size: 14px; line-height: 1.5; } .specs, .inset { display: none; }
+  }
+  @media (max-height: 520px) and (min-width: 601px) {      /* phones held sideways */
+    #bar { bottom: 12px; } #card { left: 12px; top: 12px; bottom: auto; width: 340px; max-height: calc(100% - 24px); padding: 14px 18px; }
+    #card h2 { font-size: 18px; } #card p { font-size: 13.5px; line-height: 1.45; } .specs, .inset { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { #card, .cbody, #ov, #bar .mode { transition: none; animation: none; } }
 </style>
 <script type="importmap">
 { "imports": {
@@ -20,6 +98,31 @@
 </head>
 <body>
 <div id="hud">loading…</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="ic-play" viewBox="0 0 24 24"><path d="M7 4.8v14.4a.8.8 0 0 0 1.2.7l11.6-7.2a.8.8 0 0 0 0-1.4L8.2 4.1a.8.8 0 0 0-1.2.7z"/></symbol>
+  <symbol id="ic-pause" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></symbol>
+  <symbol id="ic-resume" viewBox="0 0 24 24"><path d="M8.5 5.5v13l10-6.5z"/></symbol>
+  <symbol id="ic-next" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
+  <symbol id="ic-x" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></symbol>
+  <symbol id="ic-fs" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol>
+  <symbol id="ic-fsx" viewBox="0 0 24 24"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></symbol>
+</svg>
+<div id="ov" class="ui" aria-hidden="true"><svg><defs>
+  <filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="0" stdDeviation="2.2" flood-color="#000" flood-opacity=".55"/></filter>
+</defs><g id="ovg"></g></svg><div id="ovt"></div></div>
+<section id="card" class="ui glass off" hidden aria-live="polite" aria-label="Tour guiado"><div class="prog" role="group" aria-label="Paradas"></div><div class="cbody"></div></section>
+<div id="bar" class="ui" hidden>
+  <div class="mode" id="idleBar">
+    <div class="pill glass"><button class="go" id="tourGo"><svg class="i"><use href="#ic-play"/></svg>Tour guiado</button></div>
+    <button class="rbtn glass" id="fsBtn" aria-label="Tela cheia" hidden><svg class="i"><use href="#ic-fs"/></svg></button>
+  </div>
+  <div class="mode" id="tourBar" hidden>
+    <div class="pill glass"><button class="step" id="tPause" aria-label="Pausar"><svg class="i"><use href="#ic-pause"/></svg></button>
+      <span class="tcount" id="tCount">1 de 7</span>
+      <button class="next" id="tNext"><span>Próxima</span><svg class="i s"><use href="#ic-next"/></svg></button></div>
+    <button class="rbtn glass" id="tExit" aria-label="Sair do tour"><svg class="i"><use href="#ic-x"/></svg></button>
+  </div>
+</div>
 <script type="module">
 // Whole room, light-map approach (see PIPELINE_DECISIONS.md, "Baking"):
 //   diffuse light = baked light map per object (room.json: file, UV channel); reflections = nearest of the
@@ -163,6 +266,21 @@ const flakeMean = (fl) => {                         // average Mix factor over t
 // Blender material custom properties, exported as glTF extras (userData): web_sheen = soft fabric rim strength;
 // web_curtain = light through the weave + thicker at grazing angles. MAT_TWEAKS: page-only overrides (none now).
 const MAT_TWEAKS = {};
+// Guided tour highlight: what lies inside up to 4 world boxes is lifted, the rest dimmed and desaturated (in every
+// material, around the Filmic tone mapping). hiAmt = (lift, dim, saturation); hiActive 0 skips it all.
+const HI = { hiMin: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) }, hiMax: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) },
+  hiOn: { value: [0, 0, 0, 0] }, hiAmt: { value: new THREE.Vector3(1, 1, 1) }, hiFeather: { value: 0.02 }, hiActive: { value: 0 } };
+const HI_GLSL = `
+  uniform vec3 hiMin[4]; uniform vec3 hiMax[4]; uniform float hiOn[4]; uniform vec3 hiAmt; uniform float hiFeather, hiActive;
+  float hiMask( vec3 p ) { float k = 0.0;
+    for ( int i = 0; i < 4; i++ ) { vec3 d = max( max( hiMin[i] - p, p - hiMax[i] ), 0.0 );
+      k = max( k, hiOn[i] * ( 1.0 - smoothstep( 0.0, hiFeather, length( d ) ) ) ); }
+    return k; }`;
+const HI_TONE = `float hiK = 0.0;
+      if ( hiActive > 0.5 ) { hiK = hiMask( vBoxWorldPos ); gl_FragColor.rgb *= mix( hiAmt.y, hiAmt.x, hiK ); }
+      gl_FragColor.rgb = viewToneMap( gl_FragColor.rgb );
+      if ( hiActive > 0.5 ) { float hiL = dot( gl_FragColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) );
+        gl_FragColor.rgb = mix( mix( vec3( hiL ), gl_FragColor.rgb, hiAmt.z ), gl_FragColor.rgb, hiK ); }`;
 
 const lutF = new Float32Array(await getBuf(LUT_URL));
 const lutH = new Uint16Array(LUT_N ** 3 * 4);
@@ -341,8 +459,8 @@ function makeMat(srcMat, info, lmInfo, tw, probe) {
       shader.uniforms.viewLut = { value: viewLut };
       shader.uniforms.viewExposure = VIEW.exposure;
       // three skips tone mapping when drawing into a render target: apply the Filmic LUT here always
-      shader.fragmentShader = TONE_GLSL + "\n" + shader.fragmentShader.replace("#include <tonemapping_fragment>",
-        "gl_FragColor.rgb = viewToneMap( gl_FragColor.rgb );");
+      shader.fragmentShader = TONE_GLSL + HI_GLSL + "\n" + shader.fragmentShader.replace("#include <tonemapping_fragment>", HI_TONE);
+      Object.assign(shader.uniforms, HI);
       shader.uniforms.boxMin = { value: new THREE.Vector3(...ROOM_BOX.min) };
       shader.uniforms.boxMax = { value: new THREE.Vector3(...ROOM_BOX.max) };
       shader.uniforms.probePos = { value: new THREE.Vector3(...pp) };
@@ -557,10 +675,13 @@ function renderFrame() {
 }
 Object.assign(window.roomTest, { VIEW, POST, renderFrame, fitLens });
 let frames = 0, last = performance.now();
+const beforeFrame = [], afterFrame = [];          // tour: glide before the controls, lines and tags after the render
 function tick(now) {
+  for (const f of beforeFrame) try { f(now); } catch (e) { console.error(e); }      // never stop the render loop
   controls.update();
   confineCamera();
   renderFrame();
+  for (const f of afterFrame) try { f(now); } catch (e) { console.error(e); }
   frames++;
   if (now - last >= 500) {
     const fps = frames * 1000 / (now - last); frames = 0; last = now;
@@ -576,6 +697,330 @@ addEventListener("resize", () => {
   renderer.setSize(innerWidth, innerHeight);
   fitLens(); sizeRT();
 });
+
+// Guided tour (storyboard: refs/ui/concepts/tour/, approved 2026-12-04). Seven stops on the room's acoustics; facts from
+// the dB Soluções Acústicas drawings (AC1.0–AC1.23), reflection points computed from the modelled monitors and chair.
+// Per stop: a camera pose for landscape screens (d) and one for portrait (p), highlight boxes, and lines / tags anchored
+// to room points (projected every frame, so they follow the camera). At the end the camera glides to a rest view
+// centred on the room. Drag pauses; Space pauses, arrows step, Esc leaves.
+{
+  const $ = (id) => document.getElementById(id);
+  const bar = $("bar"), idleBar = $("idleBar"), tourBar = $("tourBar"), card = $("card"), prog = card.querySelector(".prog"),
+    cbody = card.querySelector(".cbody"), ovEl = $("ov"), ovg = $("ovg"), ovt = $("ovt"), tCount = $("tCount"),
+    tPause = $("tPause"), tNext = $("tNext"), fsBtn = $("fsBtn");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  const REST = { cam: [2.58, 1.55, 4.65], tgt: [2.58, 1.05, 2.3] };     // middle of the room, looking at the desk and glass
+  const INSET = {
+    section: `<svg viewBox="0 0 200 92" class="inset" aria-hidden="true"><defs><pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="rgba(233,223,208,.45)" stroke-width="1"/></pattern></defs>
+      <g fill="none" stroke="#E9DFD0" stroke-width="1"><rect x="8" y="8" width="14" height="70" fill="url(#hatch)"/><rect x="178" y="8" width="14" height="70" fill="url(#hatch)"/>
+      <line x1="22" y1="16" x2="178" y2="16" stroke-width="2.2"/><line x1="22" y1="19.5" x2="178" y2="19.5" stroke-opacity=".5"/>
+      <path d="M60 8v4m0 0c-2 1 2 2 0 3s2 2 0 1M140 8v4m0 0c-2 1 2 2 0 3s2 2 0 1" stroke="#C9A25B"/><line x1="8" y1="8" x2="192" y2="8" stroke-opacity=".6"/>
+      <rect x="22" y="70" width="156" height="5" fill="rgba(233,223,208,.18)"/><path d="M22 76.5q3-1.5 6 0${"t6 0".repeat(25)}" stroke="#C9A25B"/>
+      <line x1="4" y1="80" x2="196" y2="80" stroke-width="1.6"/></g>
+      <g class="lbl"><text x="30" y="32">forro sobre molas</text><text x="30" y="64">piso flutuante</text><text x="170" y="48" text-anchor="end">paredes com areia</text></g></svg>`,
+    plan: `<svg viewBox="0 0 200 92" class="inset" aria-hidden="true"><g fill="none" stroke-linecap="round">
+      <line x1="6" y1="22" x2="194" y2="22" stroke="#E9DFD0" stroke-width="1.6"/><line x1="6" y1="18" x2="194" y2="18" stroke="#E9DFD0" stroke-opacity=".55"/>
+      <path d="M8 58 L52 46 M54 46 L98 58 M102 58 L146 46 M148 46 L192 58" stroke="#E9C987" stroke-width="2"/>
+      <line x1="8" y1="58" x2="52" y2="58" stroke="#E9DFD0" stroke-opacity=".5" stroke-dasharray="2 3"/>
+      <path d="M36 58 A28 28 0 0 0 35.6 54.6" stroke="#E9C987" stroke-width="1"/></g>
+      <g class="lbl"><text x="100" y="13" text-anchor="middle">lado externo · 8 mm, reto</text><text x="100" y="80" text-anchor="middle">lado da sala · vidros de 6 mm a 88°, alternados</text>
+      <text x="58" y="70" class="acc">88°</text><text x="196" y="90" text-anchor="end" style="font-size:6px">ângulo exagerado</text></g></svg>`,
+    scatter: `<svg viewBox="0 0 200 80" class="inset" aria-hidden="true"><g fill="none" stroke-linecap="round">
+      <line x1="10" y1="62" x2="90" y2="62" stroke="#E9DFD0" stroke-width="1.6"/>
+      <path d="M18 22 L50 60 L82 22" stroke="#E9C987" stroke-width="1.4"/><path d="M78 27 L82 22 L76 23" stroke="#E9C987" stroke-width="1.2"/>
+      <line x1="110" y1="62" x2="190" y2="62" stroke="#E9DFD0" stroke-opacity=".4"/>
+      <g fill="rgba(233,201,135,.22)" stroke="#E9C987" stroke-width="1"><circle cx="118" cy="58" r="3"/><circle cx="127" cy="57" r="4.2"/><circle cx="137" cy="58" r="3"/><circle cx="147" cy="56.5" r="5"/><circle cx="158" cy="58" r="3.4"/><circle cx="168" cy="57" r="4.4"/><circle cx="179" cy="58" r="3"/></g>
+      <path d="M118 20 L147 51" stroke="#E9C987" stroke-width="1.4"/>
+      <g stroke="#E9C987" stroke-width="1.1" stroke-opacity=".8"><path d="M147 51 L122 30"/><path d="M147 51 L134 22"/><path d="M147 51 L152 18"/><path d="M147 51 L170 24"/><path d="M147 51 L184 36"/></g></g>
+      <g class="lbl"><text x="50" y="76" text-anchor="middle">parede lisa: um eco duro</text><text x="150" y="76" text-anchor="middle">bambu: som espalhado</text></g></svg>`,
+  };
+  // ov items: ray (sound, arrow at the middle), gone (absorbed leg, dashed and fading), hair (dashed guide), src, ear,
+  // bounce (where a reflection lands), tag (pill with leader; side r/l, dy = leader rise), big (88° tag). at = ms after arrival.
+  const STOPS = [
+    { eb: "Isolamento", title: "Uma sala dentro da sala",
+      body: "O estúdio é construído como uma caixa própria e vedada: a música fica aqui dentro e a casa continua em silêncio.",
+      spec: [["Paredes", "Bloco de concreto de 22 cm, com os furos preenchidos com areia"], ["Piso", "Contrapiso de 50 mm, flutuando sobre manta acústica de 10 mm"],
+             ["Forro", "3 camadas de gesso de 12,5 mm, em pendurais com mola"]], inset: "section",
+      d: [[4.3, 1.6, 4.0], [1.6, 1.0, 1.3]], p: [[4.5, 1.95, 4.75], [1.7, 0.45, 1.5]] },
+    { eb: "Monitoração", title: "A posição de escuta",
+      body: "Você senta de costas para o jardim, com os monitores à frente, na altura dos ouvidos, sobre a mesa. A mesa fica no meio da sala, então as duas paredes laterais ficam a uma distância parecida.",
+      spec: [["Monitores", "M-Audio BX5 Carbon, um de cada lado"]],
+      d: [[0.45, 2.1, 0.2], [2.9, 1.0, 1.35]], p: [[0.45, 2.1, 0.2], [2.87, 0.6, 1.0]],
+      hi: { boxes: [[1.7, 0.99, 1.18, 2.01, 1.31, 1.47], [3.29, 0.99, 1.18, 3.58, 1.31, 1.47]] },
+      pts: { ML: [1.866, 1.22, 1.19], MR: [3.432, 1.22, 1.19], E: [2.648, 1.2, 0.5] },
+      ov: [{ t: "hair", a: "ML", b: "MR", at: 0 }, { t: "src", p: "ML", at: 0 }, { t: "src", p: "MR", at: 0 },
+           { t: "ray", a: "ML", b: "E", at: 150, dur: 750 }, { t: "ray", a: "MR", b: "E", at: 150, dur: 750 },
+           { t: "ear", p: "E", at: 750 }, { t: "tag", p: "E", text: "Seus ouvidos", side: "l", dy: -40, at: 950 }] },
+    { eb: "Tratamento", title: "Primeiras reflexões, capturadas",
+      body: "No caminho até você, o som de cada monitor também bate no teto e na parede lateral. A nuvem de madeira ripada sobre a mesa, e o painel em que ela se transforma na parede das guitarras, ficam onde essas reflexões chegam e as absorvem.",
+      spec: [["Painéis", "MDF ripado (Ambi 32.1), com 50 mm de lã mineral atrás"], ["Nuvem", "A 2,32 m do piso"]],
+      d: [[1.05, 1.3, 0.3], [4.76, 2.0, 1.35]], p: [[1.05, 1.3, 0.3], [4.76, 1.25, 1.0]],
+      hi: { boxes: [[1.13, 2.3, 0.21, 5.17, 2.46, 1.3], [5.07, 0, 0.2, 5.17, 2.33, 1.27]] },
+      pts: { MR: [3.432, 1.22, 1.19], C: [3.044, 2.32, 0.848], S: [5.09, 1.212, 0.911], E: [2.648, 1.2, 0.5] },
+      ov: [{ t: "src", p: "MR", at: 0 }, { t: "ray", a: "MR", b: "C", at: 0, dur: 650 }, { t: "ray", a: "MR", b: "S", at: 250, dur: 650 },
+           { t: "bounce", p: "C", at: 650 }, { t: "bounce", p: "S", at: 900 }, { t: "ear", p: "E", at: 300 },
+           { t: "gone", a: "C", b: "E", at: 950 }, { t: "gone", a: "S", b: "E", at: 1200 },
+           { t: "tag", p: "E", text: "Você", side: "r", dy: 34, at: 500 },
+           { t: "tag", p: "C", text: "Reflexão no teto · nuvem de madeira", side: "r", dy: 28, at: 1000 },
+           { t: "tag", p: "S", text: "Reflexão lateral · painel na parede", side: "l", dy: -46, at: 1250 }] },
+    { eb: "Vidros", title: "Vidro que não ressoa",
+      body: "A janela tem dois caixilhos independentes: vidro laminado de 8 mm por fora e de 6 mm por dentro. Cada vidro interno é instalado a 88°, alternando o lado, para que as duas camadas de vidro nunca fiquem paralelas.",
+      spec: [["Vão", "5,16 × 2,10 m, quatro folhas"], ["Vedação", "Feltro ou neoprene entre os caixilhos"]], inset: "plan",
+      d: [[4.2, 1.5, 2.4], [2.2, 1.15, 0.4]], p: [[3.0, 1.55, 2.9], [1.95, 0.75, 0.4]],
+      hi: { boxes: [[-0.01, 0, -2.1, 5.17, 2.1, 0.02]], boost: 1.3 },
+      pts: { G: [1.935, 1.15, -0.04] }, ov: [{ t: "big", p: "G", b: "88°", s: "vidro interno", at: 300 }] },
+    { eb: "Teto", title: "Três nuvens, três Ls",
+      body: "Madeira, tecido, madeira. Cada nuvem tem 1,05 m de largura e sai da parede das guitarras, onde desce até o piso como um painel. Todas são preenchidas com 50 mm de lã mineral.",
+      spec: [["Alturas", "Forro 2,44 · madeira 2,32 · tecido 2,24 · rebaixo 2,15 m"], ["Comprimentos", "4,01 · 2,97 · 1,92 m"]],
+      d: [[0.5, 1.6, 2.1], [4.0, 2.0, 2.0]], p: [[3.9, 1.3, 4.5], [3.9, 2.0, 2.5]],      // portrait: looking up along the clouds
+      pts: { M3: [3.0, 2.32, 0.9], M2: [3.6, 2.24, 2.0], M1: [3.9, 2.32, 3.2] }, pp: { M3: [3.9, 2.32, 0.9], M2: [3.9, 2.24, 2.0], M1: [3.9, 2.32, 3.2] },
+      ov: [{ t: "tag", p: "M3", text: "Madeira ripada · 2,32 m", side: "r", dy: 40, at: 200 },
+           { t: "tag", p: "M2", text: "Tecido branco · 2,24 m", side: "r", dy: 40, at: 350 },
+           { t: "tag", p: "M1", text: "Madeira ripada · 2,32 m", side: "l", dy: 40, at: 500 }] },
+    { eb: "Difusão", title: "Espalhar, não absorver",
+      body: "Atrás da bateria, varas de bambu de vários diâmetros espalham as reflexões pela sala, em vez de devolvê-las em linha reta. A bateria continua viva, sem o eco duro de uma parede lisa.",
+      spec: [["Varas", "3 a 6 cm de diâmetro, misturadas, na vertical"], ["Atrás", "Tecido preto e 50 mm de lã de rocha"], ["Painel", "2,41 × 1,55 m"]], inset: "scatter",
+      d: [[3.2, 1.3, 2.5], [0.4, 1.05, 2.15]], p: [[3.2, 1.3, 2.5], [0.4, 1.05, 2.15]],
+      hi: { boxes: [[0.0, 0.3, 0.94, 0.17, 1.87, 3.39]] },
+      pts: { H: [0.12, 1.45, 2.85] }, ov: [{ t: "tag", p: "H", text: "Bambu · 3 a 6 cm de diâmetro", side: "r", dy: -46, at: 400 }] },
+    { eb: "Graves", title: "Para onde vão os graves",
+      body: "Os graves se acumulam nos cantos. Os dois cantos do fundo têm bass traps triangulares revestidos de tecido, e as portas do armário também são painéis acústicos: toda a parede do fundo absorve.",
+      spec: [["Bass traps", "50 mm de lã mineral, do piso ao rebaixo"], ["Portas", "Tecido acústico branco sobre lã mineral"]],
+      d: [[2.55, 1.6, 0.6], [2.55, 1.15, 4.706]], p: [[3.8, 1.7, 1.3], [1.0, 1.0, 4.6]],      // portrait: SW corner + wardrobe
+      hi: { boxes: [[0, 0, 4.3, 0.55, 2.16, 4.9], [4.6, 0, 4.9, 5.17, 2.16, 5.47], [0, 0.1, 4.82, 3.19, 2.16, 4.92]], boost: 1.3 },
+      pts: { SE: [4.85, 1.3, 5.15], SW: [0.35, 1.3, 4.7], W: [1.6, 1.6, 4.86] },
+      ov: [{ t: "tag", p: "SE", text: "Bass trap de canto", side: "r", dy: -40, at: 300 },
+           { t: "tag", p: "SW", text: "Bass trap de canto", side: "l", dy: -40, pdy: 40, at: 450 },
+           { t: "tag", p: "W", text: "Portas acústicas do armário", side: "r", dy: -40, pdy: -70, at: 600 }] },
+  ];
+  for (const s of STOPS) {     // reading time: ~20 characters a second, between 9 and 16 s
+    const n = s.body.length + s.spec.reduce((a, [k, v]) => a + k.length + v.length, 0);
+    s.dwell = Math.min(16, Math.max(9, 3 + n / 20));
+  }
+  const clamp01 = (x) => Math.min(1, Math.max(0, x));
+  const easeOut = (x) => 1 - Math.pow(1 - clamp01(x), 3);
+  const easeInOut = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); ovg.append(e); return e; };
+  const set = (e, attrs) => { for (const k in attrs) e.setAttribute(k, attrs[k]); };
+  const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+
+  // ---- state
+  let active = false, idx = 0, paused = false, arrived = false, elapsed = 0, lastNow = performance.now();
+  let glide = null, items = [], itemsFor = null, ovT0 = 0, hiCur = 0, hiFor = null, gid = 0, wEpoch = 0;   // wEpoch: re-measure tag widths
+  const poseOf = (s) => (innerWidth / innerHeight < 1 ? s.p : s.d);
+
+  // ---- camera glide (eased; position and orbit point together)
+  const stopMomentum = () => {
+    const p = camera.position.clone(), t = controls.target.clone();
+    controls.enableDamping = false; controls.update(); controls.enableDamping = true;
+    camera.position.copy(p); controls.target.copy(t);
+  };
+  function glideTo([pos, tgt], onDone) {
+    stopMomentum();
+    const p1 = new THREE.Vector3(...pos), t1 = new THREE.Vector3(...tgt);
+    const d = camera.position.distanceTo(p1) + 0.5 * controls.target.distanceTo(t1);
+    const dur = reduce.matches || d < 0.01 ? 0 : Math.min(3.0, Math.max(1.6, 1.3 + 0.35 * d));
+    glide = { t: 0, dur, p0: camera.position.clone(), t0: controls.target.clone(), p1, t1, onDone };
+  }
+  const atPose = ([pos, tgt]) => camera.position.distanceTo(new THREE.Vector3(...pos)) < 0.05 && controls.target.distanceTo(new THREE.Vector3(...tgt)) < 0.08;
+
+  // ---- highlight (boxes swap only while it is fully off)
+  function applyHi(s) {
+    const B = (s && s.hi && s.hi.boxes) || [];
+    for (let i = 0; i < 4; i++) {
+      HI.hiOn.value[i] = B[i] ? 1 : 0;
+      if (B[i]) { HI.hiMin.value[i].set(B[i][0], B[i][1], B[i][2]); HI.hiMax.value[i].set(B[i][3], B[i][4], B[i][5]); }
+    }
+    hiFor = s;
+  }
+
+  // ---- lines and tags
+  const pv = new THREE.Vector3(), pc = new THREE.Vector3();
+  function project(p) {
+    pc.set(p[0], p[1], p[2]).applyMatrix4(camera.matrixWorldInverse);
+    pv.set(p[0], p[1], p[2]).project(camera);
+    const x = (pv.x + 1) / 2 * innerWidth, y = (1 - pv.y) / 2 * innerHeight;
+    return { x, y, ok: pc.z < -0.05, on: pc.z < -0.05 && x > -20 && x < innerWidth + 20 && y > -20 && y < innerHeight + 20 };
+  }
+  function clearOv() { ovg.replaceChildren(); ovt.replaceChildren(); items = []; }
+  function buildOv(s) {
+    clearOv(); ovT0 = performance.now(); itemsFor = s;
+    const fade = (el, at, ms = 300) => reduce.matches ? 1 : clamp01((el - at) / ms);
+    for (const it of s.ov || []) {
+      if (it.t === "ray") {
+        const ln = svg("line", { class: "ray" }), ch = svg("path", { class: "chev", d: "M-3 -3.5 L1.5 0 L-3 3.5" });
+        items.push((P, el) => {
+          const a = P[it.a], b = P[it.b], k = reduce.matches ? 1 : easeOut((el - it.at) / it.dur), vis = a.ok && b.ok && k > 0;
+          set(ln, { x1: a.x, y1: a.y, x2: a.x + (b.x - a.x) * k, y2: a.y + (b.y - a.y) * k, opacity: vis ? 1 : 0 });
+          const ang = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
+          set(ch, { transform: `translate(${(a.x + b.x) / 2} ${(a.y + b.y) / 2}) rotate(${ang})`, opacity: vis && k > .55 ? clamp01((k - .55) / .2) : 0 });
+        });
+      } else if (it.t === "gone") {
+        const id = "gg" + gid++, g = document.createElementNS(NS, "linearGradient");
+        set(g, { id, gradientUnits: "userSpaceOnUse" });
+        g.innerHTML = '<stop offset="0" stop-color="#E9C987" stop-opacity=".9"/><stop offset="1" stop-color="#E9C987" stop-opacity=".12"/>';
+        ovg.append(g); const ln = svg("line", { class: "gone", stroke: `url(#${id})` });
+        items.push((P, el) => {
+          const a = P[it.a], b = P[it.b], f = fade(el, it.at, 500);
+          const pulse = reduce.matches || el < it.at + 500 ? 1 : 0.8 + 0.2 * Math.cos((el - it.at - 500) / 2600 * 2 * Math.PI);
+          set(g, { x1: a.x, y1: a.y, x2: b.x, y2: b.y });
+          set(ln, { x1: a.x, y1: a.y, x2: b.x, y2: b.y, opacity: a.ok && b.ok ? f * pulse : 0 });
+        });
+      } else if (it.t === "hair") {
+        const ln = svg("line", { class: "hair" });
+        items.push((P, el) => { const a = P[it.a], b = P[it.b]; set(ln, { x1: a.x, y1: a.y, x2: b.x, y2: b.y, opacity: a.ok && b.ok ? fade(el, it.at) : 0 }); });
+      } else if (it.t === "src" || it.t === "ear") {
+        const ring = it.t === "ear" ? svg("circle", { class: "ear", r: 9 }) : null, c = svg("circle", { class: "src", r: it.t === "ear" ? 3 : 5 });
+        items.push((P, el) => { const a = P[it.p], o = a.ok ? fade(el, it.at, 250) : 0;
+          for (const e of [ring, c]) if (e) set(e, { cx: a.x, cy: a.y, opacity: o }); });
+      } else if (it.t === "bounce") {
+        const pulse = svg("circle", { class: "halo", r: 7 }), halo = svg("circle", { class: "halo", r: 16 }), ring = svg("circle", { class: "ring", r: 7 });
+        items.push((P, el) => {
+          const a = P[it.p], o = a.ok ? fade(el, it.at, 200) : 0, k = reduce.matches ? 1 : clamp01((el - it.at) / 800);
+          set(ring, { cx: a.x, cy: a.y, opacity: o });
+          set(halo, { cx: a.x, cy: a.y, opacity: o * .28 });
+          set(pulse, { cx: a.x, cy: a.y, r: 7 + 19 * easeOut(k), opacity: a.ok && k > 0 && k < 1 ? .7 * (1 - k) : 0 });
+        });
+      } else if (it.t === "tag" || it.t === "big") {
+        const lead = svg("line", { class: "lead" }), dot = svg("circle", { class: "dot", r: 3.5 });
+        const pill = document.createElement("div"); pill.className = "tag" + (it.t === "big" ? " big" : "");
+        pill.innerHTML = it.t === "big" ? `<b>${esc(it.b)}</b><span>${esc(it.s)}</span>` : esc(it.text);
+        ovt.append(pill); let w = 0, wE = -1;
+        const big = it.t === "big", h = big ? 44 : 30;
+        items.push((P, el) => {
+          const a = P[it.p], o = a.on ? fade(el, it.at) : 0, por = innerWidth / innerHeight < 1;    // ps / pdy: portrait side and rise
+          const side = (por && it.ps) || it.side, dx = big ? 30 : (side === "l" ? -28 : 28), dy = big ? -44 : (por && it.pdy != null ? it.pdy : it.dy);
+          if (wE !== wEpoch || !w) { w = pill.offsetWidth; wE = wEpoch; }
+          const lx = a.x + dx, ly = a.y + dy;
+          let left = dx < 0 ? lx - w : lx; left = Math.min(innerWidth - w - 8, Math.max(8, left));
+          const cr = cardBox;          // never under the card: slide out beside it
+          if (cr && left < cr.right + 8 && left + w > cr.left - 8 && ly + h / 2 > cr.top - 8 && ly - h / 2 < cr.bottom + 8) left = cr.right + 8;
+          pill.style.transform = `translate(${left}px, ${ly - h / 2}px)`; pill.style.opacity = o;
+          set(lead, { x1: a.x, y1: a.y, x2: Math.min(left + w, Math.max(left, lx)), y2: ly, opacity: o }); set(dot, { cx: a.x, cy: a.y, opacity: o });
+        });
+      }
+    }
+  }
+
+  // ---- card
+  function cardHTML(s, i) {
+    return `<div class="eb"><span>${String(i + 1).padStart(2, "0")}</span>${esc(s.eb)}</div><h2>${esc(s.title)}</h2><p>${esc(s.body)}</p>` +
+      (s.inset ? INSET[s.inset] : "") + `<div class="specs">${s.spec.map(([k, v]) => `<div class="sp"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("")}</div>`;
+  }
+  prog.innerHTML = STOPS.map((s, i) => `<button aria-label="Parada ${i + 1}: ${esc(s.title)}" data-i="${i}"></button>`).join("");
+  const segs = [...prog.children];
+  function showCard(i) {
+    const fill = () => { cbody.innerHTML = cardHTML(STOPS[i], i); cbody.classList.remove("out"); card.scrollTop = 0; };
+    if (card.classList.contains("off") || reduce.matches) fill();
+    else { cbody.classList.add("out"); setTimeout(fill, 180); }
+    tCount.textContent = `${i + 1} de ${STOPS.length}`;
+    tNext.firstElementChild.textContent = i === STOPS.length - 1 ? "Concluir" : "Próxima";
+  }
+  function setPaused(v) {
+    paused = v;
+    tPause.setAttribute("aria-label", v ? "Continuar" : "Pausar");
+    tPause.innerHTML = v ? '<svg class="i" style="fill:var(--ivory);stroke:none;width:16px;height:16px"><use href="#ic-play"/></svg>'
+                         : '<svg class="i"><use href="#ic-pause"/></svg>';
+  }
+
+  // ---- flow
+  function arrive() { arrived = true; buildOv(STOPS[idx]); ovEl.style.opacity = 1; }
+  function go(i) {
+    idx = i; arrived = false; elapsed = 0;
+    ovEl.style.opacity = 0;
+    showCard(i);
+    glideTo(poseOf(STOPS[i]), arrive);
+  }
+  function start() {
+    active = true; setPaused(false);
+    hud.style.visibility = "hidden";
+    idleBar.hidden = true; tourBar.hidden = false;
+    card.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => card.classList.remove("off")));
+    go(0);
+  }
+  function finish() {
+    if (!active) return;
+    active = false; arrived = false; ovEl.style.opacity = 0;
+    card.classList.add("off"); setTimeout(() => { if (!active) { card.hidden = true; clearOv(); } }, 340);
+    tourBar.hidden = true; idleBar.hidden = false;
+    hud.style.visibility = "";
+    glideTo([REST.cam, REST.tgt], null);
+  }
+  const next = () => (idx < STOPS.length - 1 ? go(idx + 1) : finish());
+  function resume() {
+    setPaused(false);
+    if (!atPose(poseOf(STOPS[idx]))) { arrived = false; glideTo(poseOf(STOPS[idx]), arrive); }
+  }
+  // the visitor takes the camera: pause, and stop any glide (the stop's lines then follow their camera)
+  const takeOver = () => {
+    if (glide) { const wasStop = active && !arrived; glide = null; if (wasStop) arrive(); }
+    if (active && !paused) setPaused(true);
+  };
+  renderer.domElement.addEventListener("pointerdown", takeOver);
+  renderer.domElement.addEventListener("wheel", takeOver, { passive: true });
+  $("tourGo").addEventListener("click", start);
+  tPause.addEventListener("click", () => (paused ? resume() : setPaused(true)));
+  tNext.addEventListener("click", next);
+  $("tExit").addEventListener("click", finish);
+  prog.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) go(+b.dataset.i); });
+  addEventListener("keydown", (e) => {
+    if (!active || e.target.matches?.("input, textarea") || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === " " && !e.target.matches?.("button")) { e.preventDefault(); paused ? resume() : setPaused(true); }
+    else if (e.key === "ArrowRight") next();
+    else if (e.key === "ArrowLeft" && idx > 0) go(idx - 1);
+    else if (e.key === "Escape") finish();
+  });
+  let lastAspect = innerWidth / innerHeight >= 1;
+  addEventListener("resize", () => {       // turning a phone: the stop has its own framing for each orientation
+    const a = innerWidth / innerHeight >= 1;
+    if (active && !paused && a !== lastAspect) { arrived = false; ovEl.style.opacity = 0; glideTo(poseOf(STOPS[idx]), arrive); }
+    lastAspect = a; wEpoch++;
+  });
+  document.fonts?.ready.then(() => wEpoch++);
+  if (document.fullscreenEnabled && matchMedia("(pointer: fine)").matches) {      // desktop only (approved concept)
+    fsBtn.hidden = false;
+    fsBtn.addEventListener("click", () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()));
+    document.addEventListener("fullscreenchange", () => {
+      const on = !!document.fullscreenElement;
+      fsBtn.setAttribute("aria-label", on ? "Sair da tela cheia" : "Tela cheia");
+      fsBtn.querySelector("use").setAttribute("href", on ? "#ic-fsx" : "#ic-fs");
+    });
+  }
+
+  beforeFrame.push((now) => {
+    const dt = Math.min(0.1, (now - lastNow) / 1000); lastNow = now;
+    if (glide) {
+      glide.t += dt; const k = glide.dur ? easeInOut(Math.min(1, glide.t / glide.dur)) : 1;
+      camera.position.lerpVectors(glide.p0, glide.p1, k); controls.target.lerpVectors(glide.t0, glide.t1, k);
+      if (k >= 1) { const f = glide.onDone; glide = null; stopMomentum(); if (f) f(); }
+    }
+    // highlight: off while moving between stops, boxes swapped while off, then faded in at the stop
+    const s = active ? STOPS[idx] : null, want = s && arrived && hiFor === s && s.hi ? 1 : 0;
+    hiCur = reduce.matches ? want : (want > hiCur ? Math.min(want, hiCur + dt / 0.6) : Math.max(want, hiCur - dt / 0.35));
+    if (hiCur === 0 && hiFor !== s && s && arrived) applyHi(s);
+    const h = (s && s.hi) || (hiFor && hiFor.hi) || {}, boost = h.boost ?? 1.6;
+    HI.hiActive.value = hiCur > 0.001 ? 1 : 0;
+    HI.hiAmt.value.set(1 + (boost - 1) * hiCur, 1 - 0.55 * hiCur, 1 - 0.4 * hiCur);     // lift, dim 0.45, saturation 0.6
+    if (active && arrived && !paused && !glide) {
+      elapsed += dt;
+      if (elapsed >= s.dwell) next();
+    }
+    if (active) segs.forEach((b, i) => b.style.setProperty("--p", i < idx ? 1 : i > idx ? 0 : arrived ? Math.min(1, elapsed / STOPS[idx].dwell) : 0));
+  });
+  let cardBox = null;
+  afterFrame.push(() => {
+    if (!items.length) return;
+    cardBox = card.hidden || card.classList.contains("off") ? null : card.getBoundingClientRect();
+    const s = itemsFor, P = {};           // the stop these lines belong to (they fade out while the next one loads)
+    const pts = (innerWidth / innerHeight < 1 && s.pp) || s.pts;           // pp: anchors moved for the portrait framing
+    for (const k in pts) P[k] = project(pts[k]);
+    const el = performance.now() - ovT0;
+    for (const f of items) f(P, el);
+  });
+  bar.hidden = false;
+  window.roomTest.tour = { STOPS, REST, start, finish, go, next, setPaused, get state() { return { active, idx, paused, arrived, glide: !!glide, hiCur }; } };
+}
 
 // View capture (owner tool, only with ?views in the address): frame a shot, press C or "Save view"; the list keeps
 // position, orbit point and lens per view (in this browser's storage), "Go" glides back to check it, "Copy all" gives
