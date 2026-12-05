@@ -87,6 +87,22 @@
     #bar { bottom: 12px; } #card { left: 12px; top: 12px; bottom: auto; width: 340px; max-height: calc(100% - 24px); padding: 14px 18px; }
     #card h2 { font-size: 18px; } #card p { font-size: 13.5px; line-height: 1.45; } .specs, .inset { display: none; }
   }
+  /* View switch (Real | Planta): always visible, also during the tour; the thumb shows which skin is on */
+  #viewSeg { position: fixed; top: max(20px, env(safe-area-inset-top)); right: max(20px, env(safe-area-inset-right)); z-index: 4;
+    height: 44px; border-radius: 22px; padding: 4px; box-sizing: border-box; display: grid; grid-template-columns: 1fr 1fr; }
+  #viewSeg .thumb { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 18px;
+    background: rgba(201,162,91,.3); box-shadow: inset 0 1px 0 rgba(255,250,240,.25); transition: transform .45s var(--ease), background .45s var(--ease); }
+  body.bp #viewSeg .thumb { transform: translateX(100%); background: rgba(120,180,255,.3); box-shadow: inset 0 1px 0 rgba(220,240,255,.3); }
+  #viewSeg button { position: relative; padding: 0 16px; font-size: 13.5px; font-weight: 600; letter-spacing: .02em; color: var(--muted); transition: color .3s; white-space: nowrap; }
+  #viewSeg button[aria-checked="true"] { color: var(--ivory); }
+  @media (max-width: 600px) { #viewSeg { top: max(14px, env(safe-area-inset-top)); right: 14px; height: 40px; } #viewSeg button { padding: 0 13px; font-size: 13px; }
+    #hud { top: calc(max(14px, env(safe-area-inset-top)) + 50px); } }
+  /* blueprint skin: the tour UI turns cool (same layout, navy glass, ice-blue accents) */
+  body.bp .ui { --glass: rgba(8,24,66,.56); --ivory: #EEF6FF; --muted: #9DB5D9; --brass: #8EC2FF; --hair: rgba(200,226,255,.18); --line: #CBE9FD; }
+  body.bp .ui .go { background: rgba(120,180,255,.2); } body.bp .ui .go:hover { background: rgba(120,180,255,.32); }
+  body.bp #card p { color: #D6E4F7; } body.bp .tag.big b { color: #CBE9FD; }
+  body.bp .tag { background: rgba(8,24,66,.6); } body.bp .ear, body.bp .ring { fill: rgba(8,24,66,.3); }
+  body.bp .inset .lbl text { fill: #9DB5D9; } body.bp .inset .lbl .acc { fill: #CBE9FD; }
   @media (prefers-reduced-motion: reduce) { #card, .cbody, #ov, #bar .mode { transition: none; animation: none; } }
 </style>
 <script type="importmap">
@@ -98,6 +114,8 @@
 </head>
 <body>
 <div id="hud">loading…</div>
+<div id="viewSeg" class="ui glass" role="radiogroup" aria-label="Visual da sala"><span class="thumb" aria-hidden="true"></span>
+  <button role="radio" aria-checked="true" data-v="0">Real</button><button role="radio" aria-checked="false" data-v="1">Planta</button></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="ic-play" viewBox="0 0 24 24"><path d="M7 4.8v14.4a.8.8 0 0 0 1.2.7l11.6-7.2a.8.8 0 0 0 0-1.4L8.2 4.1a.8.8 0 0 0-1.2.7z"/></symbol>
   <symbol id="ic-pause" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></symbol>
@@ -378,6 +396,12 @@ for (const node of nodes) {
 const groups = new Map();                          // key -> { mat, geos: [] }
 const single = [];                                 // [geometry, material] not merged
 const pageMats = manifest.atlas.pages.map(() => []);
+// ---- BLUEPRINT PROTOTYPE: what each object is in the blueprint world
+// 0 architecture (creases + silhouettes + grid), 1 gear / organic (silhouette only), 2 hidden (outside, glass, sheers)
+const BP_BOXES = {};
+const BP_GEAR = /Tripo|Drum|Snare|Tom|Hihat|Crash|Ride|cymbal|Stand|Throne|Rack|Mic|computer|Keyboard|Mouse|Chair|Monitors|lamp|Pouf|Plant|Blind|Bamboo/i;
+const BP_HIDE = /Garden|House_front|glass_inner|glass_outer|Sheer|Downlights_lenses/i, BP_LEAF = /Plant/i;
+function bpKindOf(name, mat) { return BP_HIDE.test(name) ? 2 : BP_LEAF.test(name) ? 3 : BP_GEAR.test(name) ? 1 : 0; }
 for (const node of nodes) {
   const info = manifest.objects[node.name];
   node.traverse((o) => {
@@ -392,6 +416,11 @@ for (const node of nodes) {
       g.setAttribute(k, new THREE.BufferAttribute(f, at.itemSize));
     }
     g.applyMatrix4(o.matrixWorld);
+    { const k = bpKindOf(node.name, srcMat), n = g.getAttribute("position").count;
+      g.setAttribute("bpKind", new THREE.BufferAttribute(new Float32Array(n).fill(k), 1));
+      let hh = 2166136261; for (const ch of node.name) hh = Math.imul(hh ^ ch.charCodeAt(0), 16777619);
+      g.setAttribute("bpId", new THREE.BufferAttribute(new Float32Array(n).fill((hh >>> 0) / 4294967296), 1));
+      g.computeBoundingBox(); (BP_BOXES[node.name] ||= new THREE.Box3()).union(g.boundingBox); }
     const lmInfo = info.lm && typeof info.lm === "object" ? info.lm : null;
     if (lmInfo) {
       const src = g.getAttribute(info.channel === 0 ? "uv" : "uv1");
@@ -574,7 +603,7 @@ const camRay = new THREE.Ray(), camDir = new THREE.Vector3(), camHit = new THREE
 const lastCam = new THREE.Vector3(), lastTgt = new THREE.Vector3();
 const camGuard = { hold: false };   // set during a tour glide: its path runs between confined poses, and clamping mid-turn would jerk it
 function confineCamera() {
-  if (camGuard.hold) return;
+  if (camGuard.hold || window.__bpFree) return;
   if (camera.position.equals(lastCam) && controls.target.equals(lastTgt)) return;   // only when it moved
   controls.target.clamp(TARGET_BOX.min, TARGET_BOX.max);
   for (const b of solidBoxes.values()) {           // target inside a built-in: out through the nearest side
@@ -630,12 +659,181 @@ const POST = {
   shadowTint: { value: new THREE.Vector3(0.95, 1.0, 1.05) },      // teal-ish shadows
   highlightTint: { value: new THREE.Vector3(1.04, 1.0, 0.93) },   // amber highlights
 };
+// ---- BLUEPRINT PROTOTYPE: two cheap unlit passes with one override material (fill + data), composited in the post pass
+const bpFillRT = new THREE.WebGLRenderTarget(1, 1, { samples: 4, depthBuffer: true });
+// data: face normal (xy), view depth, object kind; multisampled + linear filtering so the ink lines come out anti-aliased
+const bpDataRT = new THREE.WebGLRenderTarget(1, 1, { samples: 4, type: THREE.HalfFloatType, depthBuffer: true, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+// x-ray: every surface, front and hidden, added up (bright at grazing angles) -> see-through, hologram-lite
+const bpXrayRT = new THREE.WebGLRenderTarget(1, 1, { samples: 4, type: THREE.HalfFloatType, depthBuffer: false });
+// bloom: the composited frame, then a bright-pass blurred at quarter resolution
+const bpPostRT = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false });
+const bpBloomA = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, depthBuffer: false });
+const bpBloomB = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, depthBuffer: false });
+const raw = (h) => new THREE.Color().setHex(h, THREE.LinearSRGBColorSpace);   // display values (no sRGB decode)
+const BP_RAMP_GLSL = `
+  const vec3 R0 = vec3( 0.047, 0.125, 0.306 ), R1 = vec3( 0.075, 0.235, 0.588 ), R2 = vec3( 0.149, 0.380, 0.890 ),
+             R3 = vec3( 0.290, 0.553, 0.965 ), R4 = vec3( 0.824, 0.925, 0.992 );   // #0c204e #133c96 #2661e3 #4a8df6 #d2ecfd (navy -> steel blue -> ice)
+  vec3 ramp( float t ) { t = clamp( t, 0.0, 1.3 );
+    return t < 0.4 ? mix( R0, R1, t / 0.4 ) : t < 0.75 ? mix( R1, R2, ( t - 0.4 ) / 0.35 ) : t < 1.0 ? mix( R2, R3, ( t - 0.75 ) / 0.25 ) : mix( R3, R4, ( t - 1.0 ) / 0.3 ); }`;
+const BP = {
+  mix: { value: 0 },            // 0 real .. 1 blueprint (used when sweep is off)
+  sweep: { value: -1 },         // >= 0: world z of the scan front (blueprint behind it, towards +z); -1 = off
+  cut: { value: 99 },           // section cut height (m): everything above is removed
+  time: { value: 0 }, clock: null,   // clock: a fixed time for captures; null = real time
+  pulse: { value: 1 },          // sound-wave pulse from the monitors (0 off)
+  fog: { value: 1 },            // depth fade (0 for views from far away: plan, cutaway)
+  trans: { value: 0.32 },       // how see-through the surfaces are (0 solid .. 1 only the x-ray)
+  xray: { value: 1.0 },         // x-ray layer strength
+  level: { value: 0 },          // laser-level line sweeping up the walls now and then (0 off; owner: too distracting)
+  bloom: { value: 0.7 },       // soft bloom on the brightest parts (0 off: skips its passes)
+  // light pools: xyz position, w strength. 0 monitors, 1 soft room fill, 2 tour subject, 3 amp lamp
+  lights: { value: [new THREE.Vector4(2.65, 1.3, 1.05, 0.9), new THREE.Vector4(2.6, 2.1, 3.4, 0.35), new THREE.Vector4(0, 0, 0, 0), new THREE.Vector4(4.5, 1.0, 2.0, 0.45)] },
+  // tour focus: up to two world boxes stay lit, the rest of the room sinks (focusOn 0 = off)
+  focusOn: { value: 0 }, focusMin: { value: [new THREE.Vector3(), new THREE.Vector3()] }, focusMax: { value: [new THREE.Vector3(), new THREE.Vector3()] },
+};
+const bpMat = new THREE.ShaderMaterial({
+  side: THREE.DoubleSide,
+  uniforms: { bpMode: { value: 0 }, bpCut: BP.cut, bpTime: BP.time, bpLights: BP.lights },
+  vertexShader: `
+    attribute float bpKind, bpId; varying float vKind, vId; varying vec3 vW, vN, vV;
+    void main() { vKind = bpKind; vId = bpId; vec4 w = modelMatrix * vec4( position, 1.0 ); vW = w.xyz; vN = normalize( mat3( modelMatrix ) * normal );
+      vec4 mv = viewMatrix * w; vV = mv.xyz; gl_Position = projectionMatrix * mv; }`,
+  fragmentShader: BP_RAMP_GLSL + `
+    uniform float bpMode, bpCut, bpTime; uniform vec4 bpLights[4]; varying float vKind, vId; varying vec3 vW, vN, vV;
+    float gridLine( vec2 p, float step ) { vec2 q = p / step; vec2 g = abs( fract( q - 0.5 ) - 0.5 ) / fwidth( q ); return 1.0 - min( min( g.x, g.y ), 1.0 ); }
+    // small "+" marks where the 1 m lines cross (drafting registration marks)
+    float gridPlus( vec2 p ) { vec2 q = p; vec2 g = abs( fract( q - 0.5 ) - 0.5 ); vec2 l = 1.0 - min( g / ( fwidth( q ) * 1.6 ), 1.0 );
+      vec2 nearC = 1.0 - smoothstep( 0.045, 0.07, g ); return max( l.x * nearC.y, l.y * nearC.x ); }
+    // each object slowly brightens and fades on its own phase (gear more than architecture)
+    float objLevel() { float w = 0.5 + 0.5 * sin( bpTime * 0.45 + vId * 6.2832 ); w = smoothstep( 0.15, 0.95, w );
+      return vKind > 0.5 && vKind < 2.5 ? mix( 0.35, 1.0, w ) : mix( 0.7, 1.0, w ); }
+    // light pools: soft points of light falling off with distance
+    float pools( vec3 p, vec3 n ) { float L = 0.0;
+      for ( int i = 0; i < 4; i++ ) { vec3 d = bpLights[i].xyz - p; float d2 = dot( d, d );
+        L += bpLights[i].w * ( 0.35 + 0.65 * max( dot( n, d * inversesqrt( d2 + 1e-4 ) ), 0.0 ) ) / ( 1.0 + 0.55 * d2 ); }
+      return L; }
+    void main() {
+      if ( ( vKind > 1.5 && vKind < 2.5 ) || vW.y > bpCut ) discard;
+      vec3 fn = normalize( cross( dFdx( vV ), dFdy( vV ) ) );        // flat (true) face normal, view space
+      if ( bpMode > 0.5 && bpMode < 1.5 ) { gl_FragColor = vec4( fn.xy * 0.5 + 0.5, -vV.z, vKind + ( gl_FrontFacing ? 0.0 : 4.0 ) ); return; }
+      vec3 n = normalize( vN ); if ( !gl_FrontFacing ) n = -n;
+      vec3 vd = normalize( cameraPosition - vW );
+      float light = 0.2 + 0.15 * ( n.y * 0.5 + 0.5 ) + pools( vW, n );
+      float f = 1.0 - abs( dot( n, vd ) );
+      if ( bpMode > 1.5 ) {                                            // x-ray layer (additive, no depth test)
+        float a = ( 0.012 + 0.15 * pow( f, 2.5 ) ) * ( vKind > 2.5 ? 0.35 : vKind > 0.5 ? 1.0 : 0.55 );
+        a *= objLevel() * ( 0.45 + min( light, 1.2 ) ) / ( 1.0 + 0.12 * length( cameraPosition - vW ) );
+        gl_FragColor = vec4( mix( R2, R3, 0.5 ) * a, 1.0 ); return; }
+      float t = light * ( vKind > 2.5 ? 0.5 : 0.72 );
+      vec3 c = ramp( t );
+      c += R3 * 0.14 * pow( f, 3.0 ) * ( 0.5 + light );                // acrylic rim at grazing angles, stronger in the light
+      if ( vKind < 0.5 ) {                                             // architecture: 10 cm / 1 m grid on its plane
+        vec3 a = abs( n ); vec2 p = a.y > max( a.x, a.z ) ? vW.xz : ( a.x > a.z ? vW.zy : vW.xy );
+        // blueprint grid: 10 cm and 1 m lines plus "+" marks; brighter in the light, and drifting patches so it is never uniform
+        float vary = 0.68 + 0.32 * sin( vW.x * 0.9 + vW.y * 0.6 + bpTime * 0.18 ) * sin( vW.z * 1.1 - vW.y * 0.5 - bpTime * 0.13 );
+        float gk = ( 0.6 + 0.65 * min( light, 1.2 ) ) * vary;
+        c = mix( c, mix( R3, R4, 0.25 ), clamp( 0.2 * gridLine( p, 0.1 ) * gk, 0.0, 0.6 ) );
+        c = mix( c, mix( R3, R4, 0.55 ), clamp( 0.5 * gridLine( p, 1.0 ) * gk, 0.0, 0.8 ) );
+        c = mix( c, R4, clamp( 0.8 * gridPlus( p ) * gk, 0.0, 0.9 ) );
+      }
+      if ( !gl_FrontFacing && vKind < 0.5 ) c = bpCut < 90.0 ? mix( R3, R4, 0.35 ) * 1.15 : mix( c, R3, 0.25 );   // cut solids: glowing section
+      gl_FragColor = vec4( c, clamp( 0.2 + 0.85 * light, 0.0, 1.0 ) * objLevel() );   // alpha: how lit this point is (the post pass reads it)
+    }`,
+});
 const postMat = new THREE.ShaderMaterial({
-  uniforms: { tScene: { value: sceneRT.texture }, aspect: { value: 1 }, frame: { value: 0 }, ...POST },
+  uniforms: { tScene: { value: sceneRT.texture }, aspect: { value: 1 }, frame: { value: 0 }, ...POST,
+    tBpFill: { value: bpFillRT.texture }, tBpData: { value: bpDataRT.texture }, bpMix: BP.mix, bpSweep: BP.sweep,
+    texel: { value: new THREE.Vector2(1, 1) }, projInv: { value: new THREE.Vector2(1, 1) }, camWorld: { value: new THREE.Matrix4() },
+    bpTime: BP.time, bpPulse: BP.pulse, bpFog: BP.fog, bpTrans: BP.trans, bpXray: BP.xray, bpLevel: BP.level, tBpXray: { value: bpXrayRT.texture },
+    bpFocusOn: BP.focusOn, bpFocusMin: BP.focusMin, bpFocusMax: BP.focusMax, bpOn: { value: 0 } },
   vertexShader: "varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4( position.xy, 0.0, 1.0 ); }",
   fragmentShader: `
     uniform sampler2D tScene; uniform float aspect, frame, ca, vignette, grain, saturation, contrast, lift;
     uniform vec3 shadowTint, highlightTint; varying vec2 vUv;
+    uniform sampler2D tBpFill, tBpData, tBpXray; uniform float bpMix, bpSweep, bpOn, bpTime, bpPulse, bpFog, bpTrans, bpXray, bpLevel, bpFocusOn;
+    uniform vec2 texel, projInv; uniform mat4 camWorld; uniform vec3 bpFocusMin[2], bpFocusMax[2];
+    ${BP_RAMP_GLSL}
+    vec3 viewRay( vec2 uv ) { return vec3( ( uv * 2.0 - 1.0 ) * projInv, -1.0 ); }
+    float gridW( vec2 p, float step ) { vec2 q = p / step; vec2 g = abs( fract( q - 0.5 ) - 0.5 ) / fwidth( q ); return 1.0 - min( min( g.x, g.y ), 1.0 ); }
+    // inverse depth: flat surfaces are linear in it across the screen, so its second difference is ~0 except at edges
+    float invZ( vec4 d ) { return d.b > 0.05 ? 1.0 / d.b : 0.0; }
+    vec3 nrm( vec4 d ) { vec3 n = vec3( d.xy * 2.0 - 1.0, 0.0 ); n.z = sqrt( max( 0.0, 1.0 - dot( n.xy, n.xy ) ) ); return n; }
+    // x: silhouettes (all objects), y: creases (architecture), at a radius of r pixels
+    vec2 inkAt( vec2 uv, float r, vec4 d0 ) {
+      float w0 = invZ( d0 ), k0 = mod( d0.a + 0.25, 4.0 );
+      float sil = 0.0, cre = 0.0;
+      for ( int i = 0; i < 4; i++ ) {
+        vec2 o = ( i == 0 ? vec2( 1.0, 0.0 ) : i == 1 ? vec2( 0.0, 1.0 ) : i == 2 ? vec2( 0.7071, 0.7071 ) : vec2( 0.7071, -0.7071 ) ) * r * texel;
+        vec4 da = texture2D( tBpData, uv + o ), db = texture2D( tBpData, uv - o );
+        float wa = invZ( da ), wb = invZ( db ), wm = max( max( max( w0, wa ), wb ), 1e-4 );
+        float jump = max( abs( wa - w0 ), abs( wb - w0 ) ) / wm, bend = abs( wa + wb - 2.0 * w0 ) / wm;
+        float ka = mod( da.a + 0.25, 4.0 ), kb = mod( db.a + 0.25, 4.0 );
+        float leaf = ( k0 > 2.5 || ka > 2.5 || kb > 2.5 ) ? 0.3 : 1.0;           // foliage: faint
+        sil = max( sil, leaf * smoothstep( 0.035, 0.11, jump ) * smoothstep( 0.02, 0.06, bend ) );
+        if ( k0 < 0.75 && ka < 0.75 && kb < 0.75 && da.b > 0.05 && db.b > 0.05 )
+          cre = max( cre, smoothstep( 0.06, 0.2, 1.0 - dot( nrm( da ), nrm( db ) ) ) );
+      }
+      return vec2( sil, cre );
+    }
+    float boxMask( vec3 p, vec3 lo, vec3 hi ) { vec3 q = max( lo - p, p - hi ); return 1.0 - smoothstep( 0.0, 0.12, max( max( q.x, q.y ), q.z ) ); }
+    vec3 blueprint( vec2 uv, out vec3 world ) {
+      vec4 d0 = texture2D( tBpData, uv );
+      bool empty = d0.b <= 0.05;
+      float z0 = empty ? 60.0 : d0.b;
+      world = ( camWorld * vec4( viewRay( uv ) * z0, 1.0 ) ).xyz;
+      float fog = smoothstep( 1.2, 8.0, z0 ) * bpFog;
+      vec4 fill = texture2D( tBpFill, uv );
+      float lvl = empty ? 0.5 : fill.a;                                // how lit this point is (light pools x object level)
+      vec3 c;
+      if ( empty ) {                                                  // the drafting table beyond the walls: navy, grid on y = 0
+        vec3 o = camWorld[3].xyz, rd = normalize( mat3( camWorld ) * viewRay( uv ) );
+        c = mix( R0 * 0.85, R1 * 0.5, 0.35 );
+        if ( rd.y < -0.01 ) { vec2 p = ( o + rd * ( -o.y / rd.y ) ).xz; float fade = exp( -0.08 * length( p - vec2( 2.58, 2.73 ) ) );
+          c = mix( c, R3, fade * ( 0.09 * gridW( p, 0.1 ) + 0.3 * gridW( p, 1.0 ) ) ); world = vec3( p.x, 0.0, p.y ); }
+      } else {
+        c = fill.rgb;
+        float w0 = 1.0 / z0, ao = 0.0;                                 // cavity: nearer neighbours darken this pixel
+        for ( int i = 0; i < 4; i++ ) {
+          vec2 o = ( i == 0 ? vec2( 1.0, 1.0 ) : i == 1 ? vec2( -1.0, 1.0 ) : i == 2 ? vec2( 1.0, -1.0 ) : vec2( -1.0, -1.0 ) ) * 9.0 * texel;
+          ao += clamp( ( invZ( texture2D( tBpData, uv + o ) ) - w0 ) / w0 * 6.0, 0.0, 1.0 );
+        }
+        c *= 1.0 - 0.3 * ao / 4.0;
+        c = mix( c, R0, 0.45 * fog );                                  // far things sink into the navy
+        c = mix( c, R0 * 0.9, bpTrans );                               // see-through: the surfaces thin out...
+      }
+      c += texture2D( tBpXray, uv ).rgb * bpXray;                     // ...and what is behind them shows
+      // edge-lit ink: a hairline whose colour and strength follow the light (bright near the pools, fading away from them)
+      float px = z0 * projInv.y * 2.0 * texel.y;
+      float crowd = 1.0 - smoothstep( 0.009, 0.02, px );
+      vec2 e = inkAt( uv, 0.6, d0 ), eT = inkAt( uv, 1.6, d0 );
+      vec3 inkC = mix( R3, R4, smoothstep( 0.35, 1.0, lvl ) );
+      float base = max( e.x * 0.85, e.y * 0.5 * crowd ) * mix( 0.45, 1.0, lvl );
+      vec3 fp = world * vec3( 2.1, 2.9, 1.7 );
+      float flow = 0.5 + 0.5 * sin( fp.x + fp.y + fp.z - bpTime * 1.1 + 2.2 * sin( world.y * 1.3 - world.x * 0.7 + bpTime * 0.25 ) );
+      flow = pow( flow, 10.0 );
+      float hi = max( eT.x, eT.y * 0.55 * crowd ) * flow * max( lvl, 0.4 );
+      float pulse = 0.0;
+      if ( bpPulse > 0.5 ) {
+        float r = mod( bpTime, 5.0 ) * 1.8, dd = length( world - vec3( 2.65, 1.15, 1.3 ) ) - r;
+        pulse = ( exp( -dd * dd / 0.006 ) + 0.18 * exp( min( dd, 0.0 ) * 3.0 ) * step( dd, 0.0 ) ) * ( 1.0 - smoothstep( 4.0, 9.0, r ) );
+      }
+      float lineK = max( base, hi * 0.95 ) * mix( 1.0, 0.5, fog );
+      c += R2 * ( 0.3 * hi + 0.06 * eT.x * lvl );                      // light spilling off the lit edges (bloom adds the rest)
+      c = mix( c, inkC, clamp( lineK + base * pulse * 0.8, 0.0, 1.0 ) );
+      c += R3 * ( 0.06 * pulse * ( 1.0 - fog ) ) + R4 * 0.3 * pulse * max( eT.x, eT.y * crowd );
+      if ( bpLevel > 0.5 && !empty ) {                                // laser level: every 10 s a hairline climbs the walls
+        float lt = mod( bpTime + 4.0, 10.0 ), ly = lt / 3.6 * 2.5;
+        float on = step( lt, 3.6 ) * smoothstep( 0.0, 0.4, lt ) * ( 1.0 - smoothstep( 3.2, 3.6, lt ) );
+        float band = exp( -pow( ( world.y - ly ) / ( 0.0022 + 0.0005 * z0 ), 2.0 ) ) * on;
+        c += ( R3 * 0.5 + R4 * 0.35 ) * band;
+        c += R2 * 0.03 * exp( -abs( world.y - ly ) * 9.0 ) * step( world.y, ly ) * on;
+      }
+      if ( bpFocusOn > 0.5 ) {                                         // tour focus: the subject stays lit, the room sinks
+        float m = max( boxMask( world, bpFocusMin[0], bpFocusMax[0] ), boxMask( world, bpFocusMin[1], bpFocusMax[1] ) );
+        c = mix( c * 0.4 + R0 * 0.22, c * 1.1, m );
+      }
+      return c;
+    }
     float hash( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * 0.1031 ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.x + q.y ) * q.z ); }
     vec3 toSRGB( vec3 c ) { c = clamp( c, 0.0, 1.0 ); return mix( c * 12.92, 1.055 * pow( c, vec3( 1.0 / 2.4 ) ) - 0.055, step( 0.0031308, c ) ); }
     void main() {
@@ -651,6 +849,13 @@ const postMat = new THREE.ShaderMaterial({
       c = c * ( 1.0 - lift ) + lift;                                  // lifted blacks
       c *= 1.0 - vignette * smoothstep( 0.3, 1.0, r );
       vec3 s = toSRGB( c );
+      if ( bpOn > 0.5 ) {
+        vec3 w; vec3 b = blueprint( vUv, w );
+        b *= 1.0 - 0.28 * smoothstep( 0.3, 1.1, r );                    // vignette
+        float m = bpMix, glow = 0.0;
+        if ( bpSweep >= 0.0 ) { float dz = w.z - bpSweep; m = smoothstep( 0.0, 0.04, -dz ); glow = exp( -abs( dz ) * 18.0 ); }
+        s = mix( s, b, m ) + mix( R3, R4, 0.4 ) * glow * 0.6;
+      }
       float g = hash( gl_FragCoord.xy + frame * 61.7 ) - 0.5;
       s += g * grain * ( 1.0 - 0.6 * abs( dot( s, vec3( 0.333 ) ) * 2.0 - 1.0 ) );   // most in the mid-tones
       gl_FragColor = vec4( s, 1.0 );
@@ -663,19 +868,81 @@ const postQuad = new THREE.Mesh(new THREE.BufferGeometry().setAttribute("positio
 postQuad.frustumCulled = false;
 const postScene = new THREE.Scene(); postScene.add(postQuad);
 const postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+// ---- BLUEPRINT PROTOTYPE: bloom (bright-pass + 9-tap blur at quarter resolution, then added onto the frame)
+const bloomMat = new THREE.ShaderMaterial({
+  uniforms: { tSrc: { value: null }, tBase: { value: bpPostRT.texture }, srcTexel: { value: new THREE.Vector2() }, dir: { value: new THREE.Vector2() }, mode: { value: 0 }, strength: BP.bloom },
+  vertexShader: "varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4( position.xy, 0.0, 1.0 ); }",
+  fragmentShader: `
+    uniform sampler2D tSrc, tBase; uniform vec2 srcTexel, dir; uniform float mode, strength; varying vec2 vUv;
+    void main() {
+      if ( mode < 0.5 ) {                                             // bright-pass, 4 taps -> quarter size
+        vec3 c = ( texture2D( tSrc, vUv + srcTexel * vec2( -1.0, -1.0 ) ).rgb + texture2D( tSrc, vUv + srcTexel * vec2( 1.0, -1.0 ) ).rgb +
+                   texture2D( tSrc, vUv + srcTexel * vec2( -1.0, 1.0 ) ).rgb + texture2D( tSrc, vUv + srcTexel * vec2( 1.0, 1.0 ) ).rgb ) * 0.25;
+        float l = dot( c, vec3( 0.2126, 0.7152, 0.0722 ) );
+        gl_FragColor = vec4( c * smoothstep( 0.32, 0.85, l ), 1.0 );
+      } else if ( mode < 1.5 ) {                                      // 9-tap gaussian along dir
+        vec3 c = texture2D( tSrc, vUv ).rgb * 0.227;
+        c += ( texture2D( tSrc, vUv + dir * 1.385 ).rgb + texture2D( tSrc, vUv - dir * 1.385 ).rgb ) * 0.316;
+        c += ( texture2D( tSrc, vUv + dir * 3.231 ).rgb + texture2D( tSrc, vUv - dir * 3.231 ).rgb ) * 0.070;
+        gl_FragColor = vec4( c, 1.0 );
+      } else gl_FragColor = vec4( texture2D( tBase, vUv ).rgb + texture2D( tSrc, vUv ).rgb * strength, 1.0 );   // compose
+    }`,
+  depthTest: false, depthWrite: false,
+});
+const bloomScene = new THREE.Scene(); { const q = new THREE.Mesh(postQuad.geometry, bloomMat); q.frustumCulled = false; bloomScene.add(q); }
+function bloomPass(mode, src, target, dx, dy) {
+  bloomMat.uniforms.mode.value = mode; bloomMat.uniforms.tSrc.value = src.texture;
+  bloomMat.uniforms.srcTexel.value.set(1 / src.width, 1 / src.height); bloomMat.uniforms.dir.value.set(dx / src.width, dy / src.height);
+  renderer.setRenderTarget(target); renderer.render(bloomScene, postCam);
+}
 function sizeRT() {
   const v = renderer.getDrawingBufferSize(new THREE.Vector2());
   sceneRT.setSize(v.x, v.y); postMat.uniforms.aspect.value = innerWidth / innerHeight;
+  sizeBP();
+}
+// Blueprint buffers cost GPU memory (three multisampled targets), so they are only allocated the first time the
+// blueprint skin is used, and capped at ~2.2 MP (a 3x phone screen would otherwise need ~300 MB). The post pass
+// reads them by uv, so a smaller size only softens the lines a little.
+let bpAlloc = false;
+function sizeBP() {
+  if (!bpAlloc) return;
+  const v = renderer.getDrawingBufferSize(new THREE.Vector2());
+  const k = Math.min(1, Math.sqrt(2.2e6 / (v.x * v.y))), w = Math.round(v.x * k), h = Math.round(v.y * k);
+  bpFillRT.setSize(w, h); bpDataRT.setSize(w, h); bpXrayRT.setSize(w, h); postMat.uniforms.texel.value.set(1 / w, 1 / h);
+  bpPostRT.setSize(v.x, v.y); bpBloomA.setSize(Math.ceil(v.x / 4), Math.ceil(v.y / 4)); bpBloomB.setSize(Math.ceil(v.x / 4), Math.ceil(v.y / 4));
 }
 sizeRT();
 renderer.info.autoReset = false;
 function renderFrame() {
   renderer.info.reset();
-  renderer.setRenderTarget(sceneRT); renderer.render(scene, camera);
-  renderer.setRenderTarget(null); postMat.uniforms.frame.value = (postMat.uniforms.frame.value + 1) % 1000;
-  renderer.render(postScene, postCam);
+  const bpOn = BP.mix.value > 0 || BP.sweep.value >= 0;
+  BP.time.value = BP.clock ?? performance.now() / 1000;
+  postMat.uniforms.bpOn.value = bpOn ? 1 : 0;
+  if (!bpOn || BP.mix.value < 1 || BP.sweep.value >= 0) { renderer.setRenderTarget(sceneRT); renderer.render(scene, camera); }
+  if (bpOn) {
+    if (!bpAlloc) { bpAlloc = true; sizeBP(); }
+    camera.updateMatrixWorld();
+    postMat.uniforms.projInv.value.set(1 / camera.projectionMatrix.elements[0], 1 / camera.projectionMatrix.elements[5]);
+    postMat.uniforms.camWorld.value.copy(camera.matrixWorld);
+    const bg = scene.background; scene.background = null; scene.overrideMaterial = bpMat;
+    bpMat.uniforms.bpMode.value = 0; renderer.setRenderTarget(bpFillRT); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, camera);
+    bpMat.uniforms.bpMode.value = 1; renderer.setRenderTarget(bpDataRT); renderer.clear(); renderer.render(scene, camera);
+    bpMat.uniforms.bpMode.value = 2; bpMat.blending = THREE.AdditiveBlending; bpMat.depthTest = false; bpMat.depthWrite = false; bpMat.transparent = true;
+    renderer.setRenderTarget(bpXrayRT); renderer.clear(); renderer.render(scene, camera);
+    bpMat.blending = THREE.NormalBlending; bpMat.depthTest = true; bpMat.depthWrite = true; bpMat.transparent = false;
+    scene.overrideMaterial = null; scene.background = bg;
+  }
+  postMat.uniforms.frame.value = (postMat.uniforms.frame.value + 1) % 1000;
+  if (bpOn && BP.bloom.value > 0) {
+    renderer.setRenderTarget(bpPostRT); renderer.render(postScene, postCam);
+    bloomPass(0, bpPostRT, bpBloomA, 0, 0);
+    bloomPass(1, bpBloomA, bpBloomB, 1, 0); bloomPass(1, bpBloomB, bpBloomA, 0, 1);
+    bloomPass(1, bpBloomA, bpBloomB, 2, 0); bloomPass(1, bpBloomB, bpBloomA, 0, 2);   // second, wider round
+    bloomMat.uniforms.mode.value = 2; bloomMat.uniforms.tSrc.value = bpBloomA.texture;
+    renderer.setRenderTarget(null); renderer.render(bloomScene, postCam);
+  } else { renderer.setRenderTarget(null); renderer.render(postScene, postCam); }
 }
-Object.assign(window.roomTest, { VIEW, POST, renderFrame, fitLens });
+Object.assign(window.roomTest, { VIEW, POST, renderFrame, fitLens, BP, BP_BOXES });
 let frames = 0, last = performance.now();
 const beforeFrame = [], afterFrame = [];          // tour: glide before the controls, lines and tags after the render
 function tick(now) {
@@ -1046,6 +1313,112 @@ addEventListener("resize", () => {
   window.roomTest.tour = { STOPS, REST, start, finish, go, next, setPaused, get state() { return { active, idx, paused, arrived, glide: !!glide, gt: glide ? glide.t : 0, gd: glide ? glide.dur : 0, hiCur }; } };
 }
 
+
+// ---- BLUEPRINT PROTOTYPE: dimension lines (architectural ticks, label on the line), projected after each render
+{
+  const NS = "http://www.w3.org/2000/svg";
+  const host = document.createElementNS(NS, "svg");
+  host.setAttribute("style", "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;overflow:visible");
+  host.innerHTML = `<style>
+    .dl{stroke:#cbe9fd;stroke-width:.8;fill:none}.de{stroke:#5f97ff;stroke-width:.6;stroke-dasharray:3 4;opacity:.9}
+    .dd{fill:#e6f5ff}.nd{fill:#cbe9fd}.nr{fill:none;stroke:#3781fc;stroke-width:.6;opacity:.55}#dimg{filter:url(#dglow)}
+    .dt{stroke:#cbe9fd;stroke-width:1.1}
+    .chip{fill:rgba(7,26,92,.78);stroke:rgba(150,205,255,.5);stroke-width:.6}
+    .dx{font:500 11.5px 'Instrument Sans',sans-serif;letter-spacing:.06em;fill:#e8f4ff;font-variant-numeric:tabular-nums}
+    .dn{font:500 9.5px 'Instrument Sans',sans-serif;letter-spacing:.16em;fill:#8fb8f2;paint-order:stroke;stroke:#081c4d;stroke-width:4px;text-transform:uppercase}</style><defs><filter id="dglow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur in="SourceGraphic" stdDeviation="1.6" result="b"/>
+    <feColorMatrix in="b" values="0 0 0 0 .36  0 0 0 0 .78  0 0 0 0 1  0 0 0 .5 0" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g id="dimg"></g>`;
+  document.body.append(host);
+  const g = host.querySelector("#dimg");
+  let dims = [];
+  const V = new THREE.Vector3(), C = new THREE.Vector3();
+  const prj = (p) => { C.set(...p).applyMatrix4(camera.matrixWorldInverse); V.set(...p).project(camera);
+    return { x: (V.x + 1) / 2 * innerWidth, y: (1 - V.y) / 2 * innerHeight, ok: C.z < -0.05 }; };
+  const add = (p, k) => p.map((v, i) => v + k[i]);
+  const mul = (k, s) => k.map((v) => v * s);
+  let t0 = 0; const nowMs = () => (BP.clock ?? performance.now() / 1000) * 1000;
+  let nodes = [];
+  window.roomTest.setDims = (list, at) => { dims = list; t0 = at ?? nowMs(); g.replaceChildren(); };
+  window.roomTest.setNodes = (list) => { nodes = list || []; };
+  afterFrame.push(() => {
+    if (!dims.length && !nodes.length) { if (g.childElementCount) g.replaceChildren(); return; }
+    let h = ""; const now = nowMs();
+    dims.forEach((d, di) => {
+      const p = Math.min(1, Math.max(0, (now - t0 - di * 180) / 900)), pe = 1 - Math.pow(1 - p, 3);   // drawn on, one after another
+      if (p <= 0) return;
+      const off = d.off || [0, 0, 0];
+      const A = prj(add(d.a, off)), B = prj(add(d.b, off));
+      if (!A.ok || !B.ok) return;
+      const ea0 = prj(add(d.a, mul(off, 0.12))), ea1 = prj(add(d.a, mul(off, 1.25)));
+      const eb0 = prj(add(d.b, mul(off, 0.12))), eb1 = prj(add(d.b, mul(off, 1.25)));
+      const dash = (-now * 0.012) % 7;                                  // dashes travel slowly along the extension lines
+      if (Math.hypot(...off) > 0.01) h += `<line class="de" style="stroke-dashoffset:${dash}" x1="${ea0.x}" y1="${ea0.y}" x2="${ea1.x}" y2="${ea1.y}"/><line class="de" style="stroke-dashoffset:${dash}" x1="${eb0.x}" y1="${eb0.y}" x2="${eb1.x}" y2="${eb1.y}"/>`;
+      const dx = B.x - A.x, dy = B.y - A.y, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
+      const ext = 9;   // the line runs a little past the ticks, as drawn by hand
+      const mx0 = (A.x + B.x) / 2, my0 = (A.y + B.y) / 2, hl = (L / 2 + ext) * pe;   // grows out from the middle
+      h += `<line class="dl" x1="${mx0 - ux * hl}" y1="${my0 - uy * hl}" x2="${mx0 + ux * hl}" y2="${my0 + uy * hl}"/>`;
+      const t = 6, rx = (ux - uy) * Math.SQRT1_2, ry = (uy + ux) * Math.SQRT1_2;   // 45° architectural ticks
+      if (pe > 0.95) for (const P of [A, B]) h += `<line class="dt" x1="${P.x - rx * t}" y1="${P.y - ry * t}" x2="${P.x + rx * t}" y2="${P.y + ry * t}"/><circle class="dd" cx="${P.x}" cy="${P.y}" r="1.2"/>`;
+      let ang = Math.atan2(dy, dx) * 180 / Math.PI; if (ang > 90) ang -= 180; if (ang < -90) ang += 180;
+      const mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2, nr = ang * Math.PI / 180;
+      const lx = mx + Math.sin(nr) * 8, ly = my - Math.cos(nr) * 8;          // label sits just above the line
+      const op = Math.max(0, (p - 0.55) / 0.45) * (d.dim ? 0.45 : 1);   // glass chip on the line; inactive dims sit back
+      const cw = d.label.length * 6.6 + 16;
+      h += `<g opacity="${op}" transform="translate(${mx} ${my}) rotate(${ang})"><rect class="chip" x="${-cw / 2}" y="-9.5" width="${cw}" height="19" rx="5"/>
+        <text class="dx" text-anchor="middle" y="4">${d.label}</text>${d.note ? `<text class="dn" text-anchor="middle" y="23">${d.note}</text>` : ""}</g>`;
+    });
+    for (const n of nodes) { const P = prj(n); if (!P.ok) continue;   // small glowing nodes at the room's corners
+      h += `<circle class="nr" cx="${P.x}" cy="${P.y}" r="4.5"/><circle class="nd" cx="${P.x}" cy="${P.y}" r="1.5"/>`; }
+    g.innerHTML = h;
+  });
+}
+
+// ---- BLUEPRINT PROTOTYPE: live switch (button, B key, ?bp in the address), default dimensions, tour focus
+{
+  const ROOM_DIMS = [
+    { a: [0, 0.02, 0], b: [5.16, 0.02, 0], off: [0, 0, 0.25], label: "5,16 m", note: "Largura interna" },
+    { a: [0, 0.02, 0], b: [0, 0.02, 5.46], off: [0.25, 0, 0], label: "5,46 m", note: "Comprimento" },
+    { a: [5.16, 0, 0], b: [5.16, 2.44, 0], off: [-0.25, 0, 0], label: "2,44 m", note: "Pé-direito" },
+    { a: [1.622, 0.86, 1.449], b: [3.675, 0.86, 1.449], off: [0, 0, 0.02], label: "2,05 m", note: "Mesa" },
+    { a: [0.12, 1.85, 0.96], b: [0.12, 1.85, 3.37], off: [0, 0.16, 0], label: "2,41 m", note: "Difusor de bambu" },
+  ];
+  const CORNERS = [[0, 0, 0], [5.16, 0, 0], [5.16, 0, 5.46], [0, 0, 5.46], [0, 2.44, 0], [5.16, 2.44, 0], [5.16, 2.44, 5.46], [0, 2.44, 5.46]];
+  const seg = document.getElementById("viewSeg"), opts = [...seg.querySelectorAll("button")];
+  let on = false, anim = null, tourWas = false;
+  const ease = (x) => 0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, Math.max(0, x)));
+  function setBlueprint(v) {
+    if (v === on && !anim) return;
+    on = v; document.body.classList.toggle("bp", on);
+    opts.forEach((b) => b.setAttribute("aria-checked", String((b.dataset.v === "1") === on)));
+    anim = { t0: performance.now(), from: on ? -0.6 : 6.2, to: on ? 6.2 : -0.6 };
+    BP.mix.value = 0;
+    if (!on) { window.roomTest.setDims([]); window.roomTest.setNodes([]); }
+  }
+  opts.forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); setBlueprint(b.dataset.v === "1"); }));
+  seg.addEventListener("pointerdown", (e) => e.stopPropagation());     // a tap on the switch must not pause the tour
+  addEventListener("keydown", (e) => { if ((e.key === "b" || e.key === "B") && !e.target.matches?.("input,textarea")) setBlueprint(!on); });
+  beforeFrame.push((now) => {
+    if (anim) {
+      const k = (now - anim.t0) / 2200;
+      if (k >= 1) { anim = null; BP.sweep.value = -1; BP.mix.value = on ? 1 : 0;
+        if (on) { window.roomTest.setDims(tourWas ? [] : ROOM_DIMS); window.roomTest.setNodes(CORNERS); } }
+      else BP.sweep.value = anim.from + (anim.to - anim.from) * ease(k);
+    }
+    // tour in blueprint: the stop's highlight boxes stay lit (with their own light), the rest of the room sinks
+    const T = window.roomTest.tour, st = T && T.state;
+    const touring = !!(st && st.active);
+    if (on && !anim && touring !== tourWas) window.roomTest.setDims(touring ? [] : ROOM_DIMS);
+    tourWas = touring;
+    const boxes = touring && T.STOPS[st.idx].hi ? T.STOPS[st.idx].hi.boxes : null;
+    if (on && boxes && boxes.length) {
+      BP.focusOn.value = 1;
+      for (let i = 0; i < 2; i++) { const b = boxes[i] || [99, 99, 99, 99, 99, 99];
+        BP.focusMin.value[i].set(b[0], b[1], b[2]); BP.focusMax.value[i].set(b[3], b[4], b[5]); }
+      const b = boxes[0]; BP.lights.value[2].set((b[0] + b[3]) / 2, Math.min(b[4], 2.2) + 0.15, (b[2] + b[5]) / 2, 0.85);
+    } else { BP.focusOn.value = 0; BP.lights.value[2].w = 0; }
+  });
+  if (new URLSearchParams(location.search).has("bp")) setBlueprint(true);
+  window.roomTest.setBlueprint = setBlueprint;
+}
 // View capture (owner tool, only with ?views in the address): frame a shot, press C or "Save view"; the list keeps
 // position, orbit point and lens per view (in this browser's storage), "Go" glides back to check it, "Copy all" gives
 // the JSON for the tour and the view stepper. "UI guides" outlines where the bottom bar and the tour card will sit.
